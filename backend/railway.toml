@@ -1,3 +1,6 @@
 [deploy]
-startCommand = "python -m uvicorn main:app --host 0.0.0.0 --port 8000"
+startCommand = "sh -c 'python -m uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}'"
+healthcheckPath = "/health"
+healthcheckTimeout = 60
 restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 5

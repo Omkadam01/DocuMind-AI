@@ -1,8 +1,16 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Toaster } from 'react-hot-toast'
-import App from './App'
+import App from './App.jsx'
+import { applyThemeClass } from './lib/store'
 import './index.css'
+
+// Apply saved theme immediately to prevent flash of wrong theme
+try {
+  applyThemeClass(localStorage.getItem('documind_theme') || 'light')
+} catch {
+  applyThemeClass('light')
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -10,15 +18,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <Toaster
       position="bottom-right"
       toastOptions={{
+        duration: 3500,
         style: {
-          background: '#0d1525',
-          color: '#e2e8f0',
-          border: '1px solid rgba(56,189,248,0.2)',
-          borderRadius: '12px',
-          fontSize: '0.82rem',
+          background: 'var(--surface-elevated)',
+          color: 'var(--text)',
+          border: '1px solid var(--border)',
+          fontSize: '12px',
+          borderRadius: '10px',
         },
-        success: { iconTheme: { primary: '#34d399', secondary: '#0d1525' } },
-        error:   { iconTheme: { primary: '#f87171', secondary: '#0d1525' } },
       }}
     />
   </React.StrictMode>

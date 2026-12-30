@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:12,000
+Meet DocuMind AI 3.0 — The Knowledge Atelier. Turn information into intelligence with verifiable, evidence-grounded AI.
+
+2
+00:00:12,000 --> 00:00:26,000
+Built for students, researchers, and engineers, every answer stays anchored to exact source files and page numbers.
+
+3
+00:00:26,000 --> 00:00:40,000
+Upload PDF, DOCX, TXT, or Markdown documents with real upload progress, SHA-256 deduplication, and restart-safe persistence.
+
+4
+00:00:40,000 --> 00:00:54,000
+Stream grounded answers live over Server-Sent Events, inspect inline citations in the Evidence Inspector, and export real PDF or Word reports.
+
+5
+00:00:54,000 --> 00:01:05,000
+Explore DocuMind AI v3.0 by Om Kiran Kadam on GitHub: github.com/Omkadam01/DocuMind-AI

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#FAF8F4"/>
+  <rect x="48" y="48" width="1104" height="534" rx="28" fill="#F2EFE8" stroke="#DDD7CB" stroke-width="2"/>
+  <circle cx="1010" cy="170" r="180" fill="#0F766E" fill-opacity="0.06"/>
+  <circle cx="180" cy="490" r="150" fill="#0F766E" fill-opacity="0.05"/>
+  <g transform="translate(110 175)">
+    <rect width="84" height="84" rx="20" fill="#0F766E"/>
+    <path d="M24 22C24 19.2 26.2 17 29 17H46L60 31V62C60 64.8 57.8 67 55 67H29C26.2 67 24 64.8 24 62V22Z" fill="#FAF8F4"/>
+    <path d="M46 17V27C46 29.2 47.8 31 50 31H60L46 17Z" fill="#99F6E4"/>
+    <path d="M32 41H52" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M32 49H46" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.65"/>
+    <circle cx="52" cy="57" r="4" fill="#0F766E"/>
+  </g>
+  <text x="218" y="232" font-family="Georgia, serif" font-size="60" font-weight="700" fill="#14171A">DocuMind AI</text>
+  <text x="220" y="268" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" letter-spacing="2.4" fill="#0F766E">VERSION 3.0 · THE KNOWLEDGE ATELIER</text>
+  <text x="110" y="362" font-family="Georgia, serif" font-size="44" fill="#1E2328">Turn information into intelligence.</text>
+  <text x="110" y="420" font-family="Inter, system-ui, sans-serif" font-size="23" fill="#545D66">Evidence-grounded RAG workspace with hybrid BM25 + semantic retrieval,</text>
+  <text x="110" y="454" font-family="Inter, system-ui, sans-serif" font-size="23" fill="#545D66">true SSE streaming, interactive page citations, Research &amp; Study Studios.</text>
+  <g transform="translate(110 500)">
+    <rect width="190" height="40" rx="20" fill="#0F766E"/>
+    <text x="95" y="26" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#FAF8F4">Hybrid RAG + SSE</text>
+    <rect x="206" width="190" height="40" rx="20" fill="#FAF8F4" stroke="#C8C1B3"/>
+    <text x="301" y="26" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#2A3036">Evidence Inspector</text>
+    <rect x="412" width="195" height="40" rx="20" fill="#FAF8F4" stroke="#C8C1B3"/>
+    <text x="509" y="26" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#2A3036">Research &amp; Study</text>
+  </g>
+</svg>
