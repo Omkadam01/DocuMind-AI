@@ -368,12 +368,10 @@ async def main() -> None:
         sfx_bus[si:ei] += ch[: ei - si]
 
     vo_lines = [
-        (0.2,  3.8, "Your documents hold more than answers."),
-        (4.2,  7.8, "Meet the DocuMind multi-document workspace."),
-        (8.2,  12.7, "Ask complex questions with real, source-grounded intelligence."),
-        (13.2, 17.7, "Verify every claim with exact page-level citations."),
-        (18.2, 22.8, "Research Studio, Study Studio, Library, and instant exports."),
-        (23.2, 27.6, "DocuMind AI. From information to understanding."),
+        (0.25, 3.85, "Your documents hold more than answers."),
+        (4.35, 13.00, "Meet DocuMind AI. Explore complex information, ask meaningful questions, and trace every supported answer back to its source."),
+        (14.00, 22.60, "From document intelligence to interactive research and study tools, discover a more connected way to work with knowledge."),
+        (23.30, 27.60, "DocuMind AI. From information to understanding."),
     ]
     for i, (st, en, text) in enumerate(vo_lines):
         mp3 = WORK / f"vo_{i:02d}.mp3"
