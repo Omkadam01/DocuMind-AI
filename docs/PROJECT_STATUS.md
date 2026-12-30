@@ -1,19 +1,22 @@
 # DocuMind AI v3.0.0 — Project Status Log
 
 **Last Updated:** 2026-12-30  
-**Current Phase:** Phase 9 — Release branch ready to commit, push, tag, and verify Railway deployment  
-**Branch:** `release/v3.0.0` (branched from `main` at `e9c3f6ead2827d194087310233407e7bcb355c65`)  
-**Backup Tag:** `backup/pre-v3.0.0`
+**Branch:** `release/v3.0.0` (backup tag `backup/pre-v3.0.0` at `e9c3f6e`)
 
-## Completed
-- Phase 0: Full repository audit, baseline frontend build, Railway & Vercel status check, safe backup tag, `release/v3.0.0` branch.
-- Phase 1–2: Modular FastAPI backend (`backend/app/`), PBKDF2-HMAC-SHA256 auth, ownership isolation, legacy quarantine, SQLite WAL persistence, retained uploads, multi-format ingestion (PDF, DOCX, TXT, MD), SHA-256 deduplication, zero pickle.
-- Phase 3: Hybrid BM25 + semantic cosine retrieval with RRF, balanced multi-doc selection, injection-guarded prompts, true SSE streaming (`/ask/stream`), Research Studio, Study Studio, real exports (MD, TXT, CSV, PDF, DOCX), original demo workspace.
-- Phase 4–6: *The Knowledge Atelier* brand assets & Light/Dark/System design system, Landing page, Auth modal, Command Palette, collapsible sidebar + mobile drawer, ChatArea (5 modes, stop/cancel, regenerate, edit & resubmit), Document Library (real XHR progress, tags, search, sort, reindex, delete), resizable Evidence Inspector, Research Studio, Study Studio, Artifacts & Exports, Settings & Diagnostics.
-- Phase 7–8: Automated `pytest` suite (`6 passed, 0 failed`), reproducible RAG benchmark (`Recall@1: 0.8333`, `Recall@3: 1.0`, `MRR: 0.9167`, `1.51 ms` avg latency), Vite production build (`dist/` code-split, 0 errors), GitHub Actions CI workflow (`.github/workflows/ci.yml`), full documentation suite, PDF & DOCX Technical Project Report, video production package.
+## Completed & Verified Locally
+- Modular FastAPI backend (`backend/app/`) with PBKDF2-HMAC-SHA256 auth, ownership isolation, SQLite WAL persistence (zero pickle), retained uploads, multi-format ingestion (PDF, DOCX, TXT, MD), SHA-256 deduplication, citation auditing (`audit_citations`), rate limiting, and true SSE streaming.
+- *The Knowledge Atelier* React 18 frontend: Landing page, Auth modal, Command Palette (`Ctrl+K`), Chat (5 modes + stop/regenerate/edit), Document Library, resizable Evidence Inspector, Research Studio, Study Studio, Artifacts & real MD/TXT/CSV/PDF/DOCX exports, Settings & Diagnostics, mobile drawer, Light/Dark/System themes.
+- Backend `pytest`: **10 passed, 0 failed**.
+- Frontend `vitest`: **3 passed, 0 failed**.
+- Playwright E2E + visual QA: **15/15 checks passed, 0 console errors**, 14 real screenshots saved in `docs/screenshots/`.
+- Expanded 4-document / 16-query RAG benchmark comparing BM25, TF-IDF, and Hybrid RRF (`docs/EVALUATION_REPORT.md`).
+- Vite production build: **passed** (5 code-split chunks).
+- Rich PDF & DOCX Technical Project Reports generated with embedded real screenshots and benchmark chart.
+- Both 1920×1080 30 FPS H.264 MP4 videos rendered and verified via FFmpeg 9.0.2 (`Launch_Teaser`: `50.20s`, `Product_Demonstration`: `4m 44.00s`).
+- Visual QA fixes applied (`Message.jsx` code-span citation escaping, `App.jsx` demo session counts & mobile chip wrapping).
 
-## Pending / External Blockers
-- Live Groq API inference test requires `GROQ_API_KEY` on Railway/local.
-- Existing Vercel frontend project is not visible under the connected `Innovexxa` team in this session (needs user authorization/linking to promote production).
-- Rendered MP4 video requires `ffmpeg` installed in the environment (complete storyboard, captions, and capture/encode commands are ready in `video/`).
-- Playwright visual regression screenshots require installing Chromium binaries (`npx playwright install chromium`).
+## External / Auth Steps Remaining for User
+1. Push `release/v3.0.0` + tags (`backup/pre-v3.0.0`, `v3.0.0`) from a local terminal with GitHub push credentials.
+2. Redeploy Railway (`DocuMind-AI`) from `main` after merging the PR, verifying `GROQ_API_KEY`, `DOCUMIND_SECRET_KEY`, `DATA_DIR=/app/data`, and `CORS_ORIGINS`.
+3. Link/redeploy the existing Vercel frontend project (`VITE_API_URL=https://documind-ai-production-6786.up.railway.app`).
+4. Run a live Groq smoke query against production once `GROQ_API_KEY` is active.

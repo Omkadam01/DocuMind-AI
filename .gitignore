@@ -23,8 +23,18 @@ backend/uploads/
 *.db-wal
 *.sqlite3
 
+# Temporary video frame intermediates
+video/assets/
+video/raw/
+
 # OS & Editors
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Intermediate video build assets (keep final MP4s or publish via GitHub Releases)
+video/assets/
+video/raw/
+video/*.txt
+

@@ -3,34 +3,44 @@
 **Date:** 2026-12-30  
 **Branch:** `release/v3.0.0`
 
-## Automated Test Results
+## Verified Test Suites
 
-### Backend (`py -3.13 -m pytest -v` in `backend/`)
-Command exited with code `0` (**6 passed, 0 failed, 2 deprecation warnings** in 32.59s):
-- `test_health_and_readiness` — PASSED
-- `test_auth_and_cross_user_isolation` — PASSED (blocks unauthenticated access, blocks duplicate email, blocks cross-user session/document/page/file/delete access)
-- `test_upload_validation_and_multi_format_dedup` — PASSED (rejects invalid extension & fake PDF magic bytes; ingests PDF, DOCX, MD; deduplicates identical SHA-256 PDF)
-- `test_persistence_across_restart` — PASSED (fresh FastAPI app reading same `DATA_DIR` recovers docs, answers with exact page citations, and reindexes from retained file)
-- `test_sse_streaming_and_general_mode` — PASSED (General AI works with zero documents; `/ask/stream` emits real `status`, `citations`, `token`, and `done` SSE events)
-- `test_demo_workspace_research_study_and_exports` — PASSED (demo workspace ingests 2 original PDFs; Research compare, Study flashcards/quiz/definitions, and MD/TXT/CSV/PDF/DOCX exports return valid payloads)
+### 1. Backend (`py -3.13 -m pytest -v` in `backend/`)
+Result: **10 passed, 0 failed** (2 deprecation warnings, 30.70s)
+- `tests/test_backend.py`: health/readiness, auth & cross-user isolation, upload validation & multi-format SHA-256 deduplication, restart recovery, SSE streaming & general mode, demo workspace + Research/Study + MD/TXT/CSV/PDF/DOCX exports.
+- `tests/test_extended.py`: session switching/pin/archive & document deletion, concurrent requests & citation refs, provider 503 failure & 429 rate limiting, logout token revocation & artifact edit/export.
 
-### RAG Evaluation Benchmark (`py -3.13 eval/run_eval.py`)
-Command exited with code `0`:
-- Recall@1: `0.8333`, Recall@3: `1.0`, MRR: `0.9167`, Avg latency: `1.51 ms`.
+### 2. Frontend Unit Tests (`npm test` in `frontend/`)
+Result: **3 passed, 0 failed** (Vitest 2.1.9 + React Testing Library)
+- `BrandLogo` rendering, `LandingPage` CTA + theme toggle, `Message` inline citation pill opens `EvidenceInspector`.
 
-### Frontend Production Build (`npm run build` in `frontend/`)
-Command exited with code `0` (Vite 5.4.21, 1865 modules, built in 19.59s):
-- `dist/index.html` — 1.21 kB (gzip 0.61 kB)
-- `dist/assets/index-BHSLiJLm.css` — 29.06 kB (gzip 6.34 kB)
-- `dist/assets/icons-nK8sjZsa.js` — 30.18 kB (gzip 7.32 kB)
-- `dist/assets/react-DhF2dve8.js` — 133.93 kB (gzip 43.12 kB)
-- `dist/assets/markdown-Cv8FojTK.js` — 169.31 kB (gzip 51.62 kB)
-- `dist/assets/index-C3NTE3Yx.js` — 231.20 kB (gzip 70.05 kB)
+### 3. Browser E2E & Visual QA (`scripts/capture_screenshots_and_e2e.py`)
+Result: **15 passed, 15 total, 0 console errors** (`docs/screenshots/e2e_report.json`)
+- Desktop `1440×900` Light & Dark modes (Landing, Sample Workspace, Evidence Inspector, Library, Research Studio, Study Studio, Artifacts, Settings, Command Palette `Ctrl+K`)
+- Tablet `768×1024` (zero horizontal overflow)
+- Mobile `390×844` Landing & Workspace (zero horizontal overflow, drawer starts closed)
 
-## Defects Found & Fixed During QA
-1. **Closure capture in `backend/app/api/routes.py`**: Route handlers referenced the local `llm` variable instead of `request.app.state.llm`, preventing test doubles/overrides from replacing the LLM service. Fixed and verified with `6 passed`.
+### 4. Production Build (`npm run build` in `frontend/`)
+Result: **Passed** (Vite 5.4.21, 1865 modules, 5 code-split chunks; `index.js` 231.35 kB / 70.12 kB gzip)
 
-## Items Not Verified in This Session
-- Live Groq API inference & TTFT (requires user's `GROQ_API_KEY`).
-- End-to-end Playwright browser automation across all 6 viewports and both themes (Playwright browser binaries were not preinstalled in this environment).
-- Cinematic video rendering via FFmpeg (FFmpeg is not installed on PATH in this Windows environment).
+### 5. Expanded RAG Benchmark (`backend/eval/run_benchmark_v2.py`)
+Result: **Passed** (4 original PDFs, 13 chunks, 16 queries incl. cross-doc & unanswerable; `docs/EVALUATION_REPORT.md`):
+- BM25: R@1 `0.9231`, R@3 `0.9231`, MRR `0.9423`, avg `1.49 ms`, unanswerable rejection `100%`
+- TF-IDF: R@1 `0.8462`, R@3 `0.9231`, MRR `0.9038`, avg `2.12 ms`, unanswerable rejection `100%`
+- Hybrid RRF: R@1 `0.8462`, R@3 `0.9231`, MRR `0.9038`, avg `5.38 ms`, unanswerable rejection `100%`
+
+### 6. Media & Technical Report Deliverables
+- `docs/DocuMind_AI_v3.0_Technical_Report.pdf` (`762,561` bytes — real embedded screenshots & benchmark chart)
+- `docs/DocuMind_AI_v3.0_Technical_Report.docx` (`699,359` bytes — editable Word report with embedded screenshots & chart)
+- `video/DocuMind_AI_v3.0_Launch_Teaser.mp4` (`982,696` bytes — `1920x1080`, `30 fps`, H.264, `00:00:50.20`, embedded `mov_text` captions)
+- `video/DocuMind_AI_v3.0_Product_Demonstration.mp4` (`3,432,268` bytes — `1920x1080`, `30 fps`, H.264, `00:04:44.00`, embedded `mov_text` captions)
+
+## Real UI Defects Found & Fixed During Visual QA
+1. Inline backticked code spans like `` `[C1]` `` were erroneously rewritten as `[C1](#cite-C1)`. Fixed in `frontend/src/components/Message.jsx`.
+2. Demo workspace sidebar showed `0 docs · 0 msgs` immediately after creation. Fixed in `frontend/src/App.jsx` by refreshing `listSessions()`.
+3. Mobile top-bar `"2 sources"` chip wrapped onto two lines at `390px`. Fixed with `whitespace-nowrap flex-shrink-0` in `frontend/src/App.jsx`.
+
+## Items Requiring External Authorization
+- Live Groq API inference verification (requires `GROQ_API_KEY` accessible locally or on Railway).
+- Pushing `release/v3.0.0` and tags via authenticated Git remote (`gh` token proxy blocks raw `git push` inside sandbox).
+- Redeploying Railway (`DocuMind-AI` service exists with `GROQ_API_KEY` set) and linking/promoting the existing Vercel project.

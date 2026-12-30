@@ -10,8 +10,11 @@ import { useStore } from '../lib/store'
 
 function renderWithCitations(text, citations, openInspector) {
   if (!text) return null
-  // Convert inline [C1], [C2], [W1] markers into interactive markdown links our custom renderer turns into pills
-  const enhanced = text.replace(/\[(C\d+|W\d+)\]/g, '[$1](#cite-$1)')
+  // Convert inline [C1], [C2], [W1] markers OUTSIDE code spans/fences into interactive citation pills
+  const enhanced = text.replace(
+    /(```[\s\S]*?```|`[^`]*`)|\[(C\d+|W\d+)\]/g,
+    (match, codeSpan, cid) => (codeSpan ? codeSpan : `[${cid}](#cite-${cid})`)
+  )
   const citeMap = new Map((citations || []).map((c) => [c.id, c]))
 
   return (

@@ -40,6 +40,12 @@ export default function EvidenceInspector() {
     }
   }, [viewMode, inspectorCitation, blobUrl])
 
+  useEffect(() => {
+    return () => {
+      if (blobUrl) URL.revokeObjectURL(blobUrl)
+    }
+  }, [blobUrl])
+
   if (!inspectorOpen || !inspectorCitation) return null
 
   const isWeb = inspectorCitation.kind === 'web'

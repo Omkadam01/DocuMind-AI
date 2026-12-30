@@ -104,11 +104,13 @@ function WorkspaceShell() {
       setUser(data.user)
       setSessions([data.session])
       setActiveSession(data.session)
-      const [msgs, docs, arts] = await Promise.all([
+      const [msgs, docs, arts, updatedSessions] = await Promise.all([
         getMessages(data.session.id),
         getDocuments(data.session.id),
         listArtifacts(data.session.id),
+        listSessions(),
       ])
+      setSessions(updatedSessions)
       setMessages(msgs)
       setDocuments(docs)
       setArtifacts(arts)
@@ -203,7 +205,7 @@ function WorkspaceShell() {
               <button
                 type="button"
                 onClick={() => setActivePanel('library')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-atelier-surface border border-atelier-border text-[11px] font-medium text-atelier-muted hover:text-atelier-text"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-atelier-surface border border-atelier-border text-[11px] font-medium text-atelier-muted hover:text-atelier-text whitespace-nowrap flex-shrink-0"
               >
                 <FileText size={12} className="text-atelier-accent" />
                 {documents.length} source{documents.length > 1 ? 's' : ''}

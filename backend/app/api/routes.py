@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from app.core.config import Settings, get_settings
 from app.core.database import Database, utc_now_iso
 from app.core.logging import logger
-from app.rag.prompts import build_chat_messages, extract_page_refs
+from app.rag.prompts import audit_citations, build_chat_messages, extract_page_refs
 from app.rag.retrieval import HybridRetriever
 from app.repositories.workspace import WorkspaceRepository
 from app.security.auth import AuthService, AuthenticatedUser, extract_bearer_token, require_user
@@ -585,10 +585,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             follow_ups=ctx["follow_ups"],
             evidence_status=ctx["evidence_status"],
         )
+        citation_audit = audit_citations(answer, ctx["citations"])
         return {
             "answer": answer,
             "sources": ctx["sources"],
             "citations": ctx["citations"],
+            "citation_audit": citation_audit,
             "page_refs": ctx["page_refs"],
             "web_results": ctx["web_results"],
             "retrieval_mode": ctx["retrieval_mode"],

@@ -72,7 +72,7 @@ export const useStore = create((set) => ({
   setInspectorWidth: (inspectorWidth) => set({ inspectorWidth: Math.max(300, Math.min(640, inspectorWidth)) }),
 
   // UI chrome
-  sidebarOpen: true,
+  sidebarOpen: typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
   focusMode: false,
   setFocusMode: (focusMode) => set({ focusMode }),
