@@ -27,6 +27,7 @@ backend/uploads/
 video/assets/
 video/raw/
 video/audio_work/
+video/cinematic_work/
 video/backup_silent/
 
 # OS & Editors
