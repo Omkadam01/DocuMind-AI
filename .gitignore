@@ -23,9 +23,11 @@ backend/uploads/
 *.db-wal
 *.sqlite3
 
-# Temporary video frame intermediates
+# Temporary video frame/audio intermediates
 video/assets/
 video/raw/
+video/audio_work/
+video/backup_silent/
 
 # OS & Editors
 .DS_Store

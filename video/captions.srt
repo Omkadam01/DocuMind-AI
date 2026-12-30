@@ -1,19 +1,63 @@
 1
-00:00:00,000 --> 00:00:12,000
-Meet DocuMind AI 3.0 — The Knowledge Atelier. Turn information into intelligence with verifiable, evidence-grounded AI.
+00:00:00,150 --> 00:00:09,850
+Welcome to DocuMind AI version 3.0, The Knowledge Atelier. An evidence-grounded AI workspace built to turn complex documents into verifiable intelligence.
 
 2
-00:00:12,000 --> 00:00:26,000
-Built for students, researchers, and engineers, every answer stays anchored to exact source files and page numbers.
+00:00:10,150 --> 00:00:25,850
+We begin on the redesigned landing page in light mode. Warm alabaster surfaces, clear editorial typography, and a distinctive mineral jade accent keep the focus on your sources. From here, you can launch your private workspace or jump directly into an isolated sample workspace.
 
 3
-00:00:26,000 --> 00:00:40,000
-Upload PDF, DOCX, TXT, or Markdown documents with real upload progress, SHA-256 deduplication, and restart-safe persistence.
+00:00:26,150 --> 00:00:39,850
+Switching to dark mode transitions cleanly to deep graphite and charcoal surfaces, preserving contrast, readability, and accessible focus indicators for long reading and research sessions.
 
 4
-00:00:40,000 --> 00:00:54,000
-Stream grounded answers live over Server-Sent Events, inspect inline citations in the Evidence Inspector, and export real PDF or Word reports.
+00:00:40,150 --> 00:00:59,850
+Inside the Sample Research Workspace, DocuMind automatically creates an isolated demo session and genuinely parses, chunks, and indexes two original sample PDFs into persistent SQLite WAL storage. Every source citation stays anchored to its document and exact page number.
 
 5
-00:00:54,000 --> 00:01:05,000
-Explore DocuMind AI v3.0 by Om Kiran Kadam on GitHub: github.com/Omkadam01/DocuMind-AI
+00:01:00,150 --> 00:01:23,850
+The Evidence Inspector is DocuMind's flagship differentiator. Clicking any inline citation pill opens a resizable side panel displaying the source filename, cited page, highlighted passage, and an inline PDF preview toggle, so you can verify claims directly instead of trusting opaque answers.
+
+6
+00:01:24,150 --> 00:01:39,850
+In dark mode, the Evidence Inspector remains crisp and balanced alongside the conversation composer, supporting five distinct chat modes: document-only, general AI, web-assisted, comparative analysis, and structured research.
+
+7
+00:01:40,150 --> 00:02:01,850
+The Document Library supports drag-and-drop uploads for PDF, DOCX, TXT, and Markdown files. It uses real upload progress reporting, magic-byte validation, SHA-256 duplicate detection, tagging, search, sorting, single-document reindexing, and clean cascading deletion.
+
+8
+00:02:02,150 --> 00:02:23,850
+Research Studio performs budget-aware synthesis across the beginning, middle, and end of your selected documents. Run executive summaries, side-by-side comparisons, key findings, contradiction checks, methodology extraction, research gap exploration, or structured tables.
+
+9
+00:02:24,150 --> 00:02:43,850
+Study Studio transforms dense technical readings into active learning materials. Generate flip-ready flashcards, scored multiple-choice practice quizzes with explanations, key definitions, and structured study notes tailored to your chosen difficulty level.
+
+10
+00:02:44,150 --> 00:03:01,850
+Every studio result or chat answer can be saved to Artifacts, edited directly inside the browser, and exported to clean Markdown, plain text, CSV, PDF, or OpenXML Word documents with citations preserved.
+
+11
+00:03:02,150 --> 00:03:17,850
+Settings and Diagnostics lets you choose light, dark, or system themes, select verified Groq models, tune retrieval top-K, review keyboard shortcuts, and inspect live backend health and retrieval engine status.
+
+12
+00:03:18,150 --> 00:03:31,850
+Power users can press Control or Command plus K anywhere in the app to open the Command Palette, jump straight between studios, toggle themes, or enter distraction-free focus mode.
+
+13
+00:03:32,150 --> 00:03:47,850
+The entire workspace is responsive from 1440-pixel desktop down to 768-pixel tablet and 390-pixel mobile screens, with zero horizontal overflow and a clean slide-over navigation drawer.
+
+14
+00:03:48,150 --> 00:04:07,850
+Under the hood, DocuMind AI runs a modular FastAPI backend featuring salted PBKDF2 authentication, SHA-256 hashed bearer tokens, ownership isolation on every endpoint, zero-pickle SQLite WAL persistence, and true Server-Sent Events streaming with cancellation.
+
+15
+00:04:08,150 --> 00:04:31,850
+Our reproducible benchmark evaluates four original PDFs and sixteen queries, including cross-document and unanswerable questions. On exact technical terminology, BM25 achieved 0.9231 Recall at 1 in 1.49 milliseconds, while TF-IDF and Hybrid RRF achieved 0.8462 Recall at 1, with 100 percent unanswerable rejection across all three.
+
+16
+00:04:32,150 --> 00:04:43,850
+DocuMind AI 3.0 is built by Om Kiran Kadam. Explore the source code, architecture docs, technical reports, and release artifacts on GitHub at github.com/Omkadam01/DocuMind-AI.
