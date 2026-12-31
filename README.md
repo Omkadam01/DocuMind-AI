@@ -1,17 +1,17 @@
 <div align="center">
 
-<h1>DocuMind AI</h1>
+<img src="frontend/public/brand/social-banner.svg" alt="DocuMind AI v3.0 — The Knowledge Atelier" width="100%" />
 
-<p>Production-grade AI document intelligence platform for conversational PDF question answering, built on Retrieval-Augmented Generation architecture.</p>
+# DocuMind AI v3.0
 
-<p>
-  <img src="https://img.shields.io/badge/React-18-61dafb?style=flat-square&logo=react&logoColor=white" />
-  <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white" />
-  <img src="https://img.shields.io/badge/Groq-LLaMA_3.3_70B-f55036?style=flat-square&logoColor=white" />
-  <img src="https://img.shields.io/badge/FAISS-Vector_Search-orange?style=flat-square&logoColor=white" />
-  <img src="https://img.shields.io/badge/LangChain-RAG_Pipeline-1c3144?style=flat-square&logoColor=white" />
-  <img src="https://img.shields.io/badge/SQLite-Persistence-003b57?style=flat-square&logo=sqlite&logoColor=white" />
-</p>
+**Turn information into intelligence.**
+
+An evidence-grounded AI workspace for document analysis, research, learning, and knowledge discovery — built with React 18, FastAPI, Hybrid RAG (BM25 + Semantic RRF), True SSE Streaming, and Groq LLaMA 3.3.
+
+[![CI](https://github.com/Omkadam01/DocuMind-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Omkadam01/DocuMind-AI/actions)
+![Version](https://img.shields.io/badge/release-v3.0.0-0f766e?style=flat-square)
+![Backend](https://img.shields.io/badge/FastAPI-Python%203.11+-009688?style=flat-square)
+![Frontend](https://img.shields.io/badge/React%2018-Vite%205-2563eb?style=flat-square)
 
 </div>
 
@@ -19,181 +19,90 @@
 
 ## Overview
 
-DocuMind AI allows users to upload PDF documents and ask natural language questions against their contents. The system retrieves relevant passages using vector similarity search and generates grounded answers using Groq's LLaMA 3.3 70B model — with exact page number citations and optional live web search augmentation.
+DocuMind AI v3.0 transforms the original single-file PDF chatbot into a modular, multi-studio research workspace designed around **verifiable evidence** and **The Knowledge Atelier** design system (Light, Dark, and System themes).
 
-The project is structured as a decoupled full-stack application: a FastAPI backend handling all RAG logic and a React frontend delivering a Perplexity-style conversational interface. Chat sessions and message history are persisted in SQLite so conversations survive server restarts.
-
----
-
-## Features
-
-- **Multi-document RAG** — upload and query multiple PDFs simultaneously within a single session
-- **Page-level citations** — every answer references the exact source page numbers from the original PDF
-- **Persistent sessions** — named chat sessions stored in SQLite; history is retained across restarts
-- **Web search augmentation** — optional DuckDuckGo integration supplements document answers with live results
-- **Balanced retrieval** — FAISS search distributes retrieval fairly across all uploaded documents, preventing any single file from dominating results
-- **Conversational memory** — six-turn context window maintains coherent multi-turn dialogue
-- **Typewriter streaming** — answers render progressively in the UI, consistent with modern AI chat interfaces
-- **Drag-and-drop upload** — PDFs uploaded directly from the chat sidebar with live indexing progress
-- **REST API** — fully documented FastAPI backend with Swagger UI available at `/docs`
+Key capabilities:
+- **Public Landing Page & Isolated Sample Workspace** — one-click demo workspace preloaded with two original PDFs.
+- **Hybrid RAG Retrieval** — BM25 lexical scoring + semantic cosine ranking (optional `sentence-transformers` with lightweight TF-IDF fallback) fused via Reciprocal Rank Fusion (RRF) and balanced multi-document allocation.
+- **True Server-Sent Events (SSE) Streaming** — live token streaming over `/ask/stream` with `AbortController` stop/cancel, pipeline status indicators, retry, regenerate, and edit-and-resubmit.
+- **Evidence Inspector** — resizable drawer displaying exact filename, page number, highlighted passage text, PDF preview toggle, and distinct web sources.
+- **Document Library** — PDF, DOCX, TXT, and Markdown uploads with real XHR progress, SHA-256 deduplication, tags, search, sorting, reindex, and delete.
+- **Research Studio** — budget-aware synthesis across start/middle/end pages for Executive Summaries, Cross-Document Comparisons, Key Findings, Contradictions, Methodology, Research Gaps, and Structured Tables.
+- **Study Studio** — flashcards, graded MCQ quizzes with explanations, key definitions, and structured study notes.
+- **Artifacts & Real Exports** — edit saved outputs and export directly to **Markdown, TXT, CSV, PDF, and OpenXML DOCX** with citation lists preserved.
+- **Security & Persistence** — PBKDF2-HMAC-SHA256 auth, ownership enforcement, restricted CORS, prompt-injection boundaries, retained original files, and restart-safe SQLite WAL persistence (zero pickle).
 
 ---
 
-## Architecture
+## System Architecture
 
-```
-React Frontend (Vite + Tailwind + Framer Motion)
-        |
-        | HTTP REST via Axios
-        |
-FastAPI Backend
-        |
-        |-- PyPDF          PDF parsing with page-level text extraction
-        |-- LangChain      Document chunking (350 tokens, 15% overlap)
-        |-- HuggingFace    Sentence embeddings (all-MiniLM-L6-v2)
-        |-- FAISS          In-memory vector index and similarity search
-        |-- Groq           LLaMA 3.3 70B inference
-        |-- DuckDuckGo     Optional web search augmentation
-        |-- SQLite         Session and message persistence
-```
-
-**RAG Pipeline**
-
-```
-PDF Upload
-  → Text extraction per page (PyPDF)
-  → Recursive character chunking (LangChain, 350 tokens)
-  → Sentence embedding (MiniLM-L6-v2, 384 dimensions)
-  → FAISS index (cosine similarity, per-document balanced retrieval)
-
-Query
-  → Embed query
-  → Balanced search across all documents (4 chunks per PDF)
-  → Assemble context with source and relevance metadata
-  → Prompt construction with 6-turn conversation history
-  → Groq LLaMA 3.3 70B inference
-  → Response with page citations and source attribution
+```mermaid
+flowchart LR
+  User["Browser (React 18 + Vite)"] -->|REST + SSE + XHR| API["FastAPI Backend (backend/app/)"]
+  API --> Auth["Auth & Ownership (PBKDF2 + Hashed Tokens)"]
+  API --> Ingest["Page-Aware Ingestion (PDF/DOCX/TXT/MD)"]
+  Ingest --> Store[("SQLite WAL + DATA_DIR/uploads/")]
+  API --> RAG["Hybrid Retriever (BM25 + Semantic + RRF)"]
+  Store --> RAG
+  RAG --> Prompts["Prompt Builder (Injection Guard + Citations)"]
+  Prompts --> LLM["Groq API (LLaMA 3.3 70B / 8B / Mixtral)"]
+  API --> Web["DuckDuckGo Optional Search"]
+  API --> Export["Export Service (MD / TXT / CSV / PDF / DOCX)"]
 ```
 
 ---
 
-## Tech Stack
+## Quick Start
 
-**Frontend**
-
-| Technology | Purpose |
-|---|---|
-| React 18 + Vite | UI framework and build tooling |
-| Tailwind CSS | Utility-first styling, dark glassmorphism theme |
-| Framer Motion | Message animations, sidebar transitions, typewriter effect |
-| Zustand | Lightweight global state management |
-| React Markdown | Markdown and table rendering in chat responses |
-| React Dropzone | Drag-and-drop PDF upload interface |
-| Axios | HTTP client with interceptors and error handling |
-
-**Backend**
-
-| Technology | Purpose |
-|---|---|
-| FastAPI | Async REST API with automatic OpenAPI documentation |
-| LangChain | Document chunking and RAG orchestration |
-| FAISS (CPU) | Vector store for embedding similarity search |
-| HuggingFace Transformers | `sentence-transformers/all-MiniLM-L6-v2` embeddings |
-| Groq API | LLaMA 3.3 70B inference — free tier, no billing required |
-| PyPDF | PDF parsing with page-level text extraction |
-| DuckDuckGo Search | Zero-cost web augmentation |
-| SQLite | Session and message persistence |
-
----
-
-## Project Structure
-
-```
-DocuMind-AI/
-│
-├── backend/
-│   ├── main.py                 FastAPI application — all RAG logic
-│   ├── requirements.txt        Python dependencies
-│   ├── Dockerfile              Container definition
-│   ├── railway.toml            Railway deployment configuration
-│   ├── Procfile                Process definition for PaaS platforms
-│   └── .env.example            Environment variable template
-│
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx             Root component and layout
-│   │   ├── main.jsx            React entry point
-│   │   ├── index.css           Global styles and Tailwind directives
-│   │   ├── components/
-│   │   │   ├── Sidebar.jsx     Session management, PDF upload, settings
-│   │   │   ├── ChatArea.jsx    Primary chat interface and input
-│   │   │   ├── Message.jsx     Message rendering, citations, web results
-│   │   │   └── WelcomeScreen.jsx   Empty state and feature overview
-│   │   └── lib/
-│   │       ├── api.js          Axios API client
-│   │       └── store.js        Zustand global state store
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.js
-│   ├── tailwind.config.js
-│   ├── vercel.json             Vercel deployment configuration
-│   └── .env.example            Environment variable template
-│
-├── docker-compose.yml          Full-stack local deployment
-├── .gitignore
-└── README.md
-```
-
----
-
-## Local Setup
-
-**Prerequisites:** Python 3.10+, Node.js 18+, free Groq API key from [console.groq.com](https://console.groq.com)
-
-**Backend**
-
+### Backend
 ```bash
 cd backend
-python -m venv venv
-venv\Scripts\activate          # Windows
-source venv/bin/activate       # Mac / Linux
+python -m venv .venv
+.venv\Scripts\activate      # Windows (or source .venv/bin/activate on macOS/Linux)
 pip install -r requirements.txt
-cp .env.example .env           # add GROQ_API_KEY
+cp .env.example .env        # Set GROQ_API_KEY from https://console.groq.com
 uvicorn main:app --reload --port 8000
 ```
 
-**Frontend**
-
+### Frontend
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local     # VITE_API_URL=http://localhost:8000
+cp .env.example .env.local  # VITE_API_URL=http://localhost:8000
 npm run dev
 ```
 
-Frontend: `http://localhost:3000`  
-Backend API docs: `http://localhost:8000/docs`
+Or launch both with Docker Compose:
+```bash
+docker compose up --build
+```
+
+- Frontend: `http://localhost:3000`
+- Backend API & Swagger Docs: `http://localhost:8000/docs`
 
 ---
 
-## Key Design Decisions
+## Documentation Index
 
-**Groq over OpenAI / Gemini** — Free tier with no billing, significantly faster inference, and sufficient context window for multi-document RAG at this scale.
-
-**FAISS over ChromaDB** — In-memory operation with no external server process, simpler dependency surface, and adequate performance for document-scale workloads.
-
-**Balanced per-document retrieval** — Standard top-k FAISS search allows larger documents to dominate results. The custom retrieval strategy enforces equal chunk allocation per PDF, ensuring multi-document comparisons are factually grounded across all sources.
-
-**Page-level extraction** — Text is extracted and indexed with page metadata at ingestion time, enabling citations to reference exact source pages rather than approximate locations.
-
-**FastAPI + React over Streamlit** — Proper REST API separation allows the frontend to be replaced or extended independently, and reflects production engineering practice more accurately for portfolio and hiring purposes.
-
-**SQLite over PostgreSQL** — Zero-configuration persistence appropriate for single-instance deployment. Session and message data volumes at this scale do not justify an external database service.
+- [Current State Audit](docs/CURRENT_STATE_AUDIT.md)
+- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
+- [Feature Traceability](docs/FEATURE_TRACEABILITY.md)
+- [Architecture & Diagrams](docs/ARCHITECTURE.md)
+- [API Reference](docs/API_REFERENCE.md)
+- [RAG Pipeline](docs/RAG_PIPELINE.md)
+- [Security & Privacy](docs/SECURITY_AND_PRIVACY.md)
+- [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
+- [Evaluation Report](docs/EVALUATION_REPORT.md)
+- [QA Report](docs/QA_REPORT.md)
+- [Known Limitations](docs/KNOWN_LIMITATIONS.md)
+- [Release Notes v3.0.0](docs/RELEASE_NOTES_v3.0.0.md)
+- [AI Disclosure](docs/AI_DISCLOSURE.md)
+- [Project Status](docs/PROJECT_STATUS.md)
 
 ---
 
 ## Author
 
-**Om Kadam**  
-B.Tech — Artificial Intelligence & Data Science, Sanjivani University
-
+**Om Kiran Kadam**  
+B.Tech — Artificial Intelligence & Data Science, Sanjivani University  
+GitHub: [github.com/Omkadam01/DocuMind-AI](https://github.com/Omkadam01/DocuMind-AI)

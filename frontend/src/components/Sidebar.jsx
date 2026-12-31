@@ -1,372 +1,319 @@
-import React, { useState, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useDropzone } from 'react-dropzone'
+import React, { useState } from 'react'
 import {
-  Plus, MessageSquare, Trash2, Upload, FileText, Globe,
-  Settings, ChevronRight, Loader2, Brain, Search, X, Check, Edit3
+  Plus, MessageSquare, FileText, FlaskConical, GraduationCap,
+  FolderArchive, Settings, Search, Pin, Archive, Trash2, Edit3,
+  Sun, Moon, Command, PanelLeftClose,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
+import BrandLogo from './BrandLogo'
 import { useStore } from '../lib/store'
 import {
-  deleteSession, getMessages, getDocuments, uploadDocs,
-  listSessions, createSession, renameSession
+  deleteSession, updateSession, renameSession, listSessions,
+  getMessages, getDocuments, listArtifacts, apiErrorMessage,
 } from '../lib/api'
-import toast from 'react-hot-toast'
-import clsx from 'clsx'
 
-export default function Sidebar({ onNewSession, onSessionsUpdate }) {
+const NAV_ITEMS = [
+  { id: 'chat', label: 'Chat', icon: MessageSquare },
+  { id: 'library', label: 'Library', icon: FileText },
+  { id: 'research', label: 'Research Studio', icon: FlaskConical },
+  { id: 'study', label: 'Study Studio', icon: GraduationCap },
+  { id: 'artifacts', label: 'Artifacts', icon: FolderArchive },
+  { id: 'settings', label: 'Settings', icon: Settings },
+]
+
+export default function Sidebar({ onNewSession, onSelectSession }) {
   const {
     sessions, setSessions, activeSession, setActiveSession,
-    setMessages, setDocuments, documents, totalChunks, setTotalChunks,
-    searchMode, setSearchMode, selectedPdf, setSelectedPdf,
-    useWebSearch, setUseWebSearch, setSidebarOpen
+    setMessages, setDocuments, setArtifacts, documents,
+    activePanel, setActivePanel, setSidebarOpen,
+    theme, setTheme, setCommandOpen, user,
   } = useStore()
 
-  const [uploading, setUploading] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState(0)
+  const [search, setSearch] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editName, setEditName] = useState('')
-  const [tab, setTab] = useState('sessions') // sessions | docs | settings
 
-  const loadSession = async (session) => {
-    setActiveSession(session)
+  const loadSession = async (sess) => {
+    const sid = sess.id || sess.session_id
+    setActiveSession({ ...sess, id: sid, session_id: sid })
+    setActivePanel('chat')
+    onSelectSession?.()
     try {
-      const [msgs, docs] = await Promise.all([
-        getMessages(session.session_id || session.id),
-        getDocuments(session.session_id || session.id),
+      const [msgs, docs, arts] = await Promise.all([
+        getMessages(sid),
+        getDocuments(sid),
+        listArtifacts(sid),
       ])
       setMessages(msgs)
       setDocuments(docs)
-      setTotalChunks(docs.reduce((s, d) => s + (d.chunks || 0), 0))
-    } catch {}
+      setArtifacts(arts)
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Could not load session'))
+    }
+  }
+
+  const refreshSessions = async () => {
+    const data = await listSessions()
+    setSessions(data)
+  }
+
+  const handleRename = async (id) => {
+    if (!editName.trim()) return setEditingId(null)
+    try {
+      await renameSession(id, editName.trim())
+      await refreshSessions()
+      if (activeSession?.id === id) {
+        setActiveSession({ ...activeSession, name: editName.trim() })
+      }
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Rename failed'))
+    } finally {
+      setEditingId(null)
+    }
+  }
+
+  const handlePin = async (e, sess) => {
+    e.stopPropagation()
+    try {
+      await updateSession(sess.id, { pinned: !sess.pinned })
+      await refreshSessions()
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Could not pin session'))
+    }
+  }
+
+  const handleArchive = async (e, sess) => {
+    e.stopPropagation()
+    try {
+      await updateSession(sess.id, { archived: true })
+      await refreshSessions()
+      if (activeSession?.id === sess.id) {
+        setActiveSession(null)
+        setMessages([])
+        setDocuments([])
+        setArtifacts([])
+      }
+      toast.success('Workspace archived')
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Archive failed'))
+    }
   }
 
   const handleDelete = async (e, id) => {
     e.stopPropagation()
-    await deleteSession(id)
-    const updated = await listSessions()
-    setSessions(updated)
-    if (activeSession?.id === id || activeSession?.session_id === id) {
-      setActiveSession(null)
-      setMessages([])
-      setDocuments([])
-    }
-    toast.success('Session deleted')
-  }
-
-  const handleRename = async (id) => {
-    if (!editName.trim()) return
-    await renameSession(id, editName.trim())
-    const updated = await listSessions()
-    setSessions(updated)
-    setEditingId(null)
-    toast.success('Renamed')
-  }
-
-  const onDrop = useCallback(async (acceptedFiles) => {
-    if (!activeSession) {
-      toast.error('Create or select a session first')
-      return
-    }
-    setUploading(true)
-    setUploadProgress(0)
-    const interval = setInterval(() => setUploadProgress(p => Math.min(p + 8, 85)), 200)
     try {
-      const result = await uploadDocs(activeSession.session_id || activeSession.id, acceptedFiles)
-      clearInterval(interval)
-      setUploadProgress(100)
-      const docs = await getDocuments(activeSession.session_id || activeSession.id)
-      setDocuments(docs)
-      setTotalChunks(docs.reduce((s, d) => s + (d.chunks || 0), 0))
-      toast.success(`${result.indexed.length} document(s) indexed — ${result.total_chunks} chunks`)
-      setTimeout(() => { setUploading(false); setUploadProgress(0) }, 600)
-    } catch {
-      clearInterval(interval)
-      setUploading(false)
-      setUploadProgress(0)
+      await deleteSession(id)
+      await refreshSessions()
+      if (activeSession?.id === id) {
+        setActiveSession(null)
+        setMessages([])
+        setDocuments([])
+        setArtifacts([])
+      }
+      toast.success('Workspace deleted')
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Delete failed'))
     }
-  }, [activeSession])
+  }
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop, accept: { 'application/pdf': ['.pdf'] }, multiple: true
-  })
-
-  const activeId = activeSession?.session_id || activeSession?.id
+  const filteredSessions = sessions.filter((s) =>
+    (s.name || '').toLowerCase().includes(search.toLowerCase())
+  )
 
   return (
-    <div className="w-72 h-full flex flex-col bg-[#080d1a] border-r border-white/5 relative">
+    <aside
+      className="w-72 h-full flex flex-col border-r border-atelier-border bg-atelier-surface flex-shrink-0"
+      aria-label="Workspace navigation"
+    >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 pt-5 pb-4 border-b border-white/5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
-            <Brain size={15} className="text-white" />
-          </div>
-          <div>
-            <div className="text-sm font-bold text-white leading-none">DocuMind AI</div>
-            <div className="text-[10px] text-slate-600 mt-0.5">v2.0 · Groq LLaMA 3.3</div>
-          </div>
-        </div>
-        <button onClick={() => setSidebarOpen(false)} className="text-slate-700 hover:text-slate-400 transition-colors p-1">
-          <X size={14} />
-        </button>
-      </div>
-
-      {/* New session button */}
-      <div className="px-3 pt-3">
+      <div className="px-4 h-16 flex items-center justify-between border-b border-atelier-border">
+        <BrandLogo size={26} subtitle="v3.0 Atelier" />
         <button
-          onClick={onNewSession}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/20 text-blue-400 text-sm font-medium hover:from-blue-600/30 hover:to-purple-600/30 hover:border-blue-500/40 transition-all duration-200 group"
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Collapse sidebar"
+          className="p-1.5 rounded-lg text-atelier-subtle hover:text-atelier-text hover:bg-atelier-bg"
         >
-          <Plus size={14} className="group-hover:rotate-90 transition-transform duration-300" />
-          New Session
+          <PanelLeftClose size={16} />
         </button>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 px-3 pt-3 pb-1">
-        {[
-          { id: 'sessions', icon: MessageSquare, label: 'Chats' },
-          { id: 'docs',     icon: FileText,      label: 'Docs' },
-          { id: 'settings', icon: Settings,       label: 'Config' },
-        ].map(t => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={clsx(
-              'flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200',
-              tab === t.id
-                ? 'bg-blue-500/15 text-blue-400 border border-blue-500/25'
-                : 'text-slate-600 hover:text-slate-400 hover:bg-white/3'
-            )}
-          >
-            <t.icon size={11} />
-            {t.label}
-          </button>
-        ))}
+      {/* Primary action */}
+      <div className="p-3 space-y-2">
+        <button
+          type="button"
+          onClick={onNewSession}
+          className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-atelier-accent text-atelier-accent-fg text-xs font-semibold hover:bg-atelier-accent-hover transition-colors"
+        >
+          <Plus size={14} /> New workspace
+        </button>
+        <button
+          type="button"
+          onClick={() => setCommandOpen(true)}
+          className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg border border-atelier-border bg-atelier-bg text-[11px] text-atelier-subtle hover:text-atelier-text transition-colors"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Command size={12} /> Command palette
+          </span>
+          <kbd className="font-mono text-[10px]">⌘K</kbd>
+        </button>
       </div>
 
-      {/* Tab content */}
-      <div className="flex-1 overflow-y-auto px-3 py-2">
-        <AnimatePresence mode="wait">
-
-          {/* SESSIONS TAB */}
-          {tab === 'sessions' && (
-            <motion.div key="sessions" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              {sessions.length === 0 ? (
-                <div className="text-center py-10 text-slate-700 text-xs">
-                  <MessageSquare size={24} className="mx-auto mb-2 opacity-30" />
-                  No sessions yet
-                </div>
-              ) : (
-                sessions.map((sess, i) => {
-                  const sid = sess.session_id || sess.id
-                  const isActive = sid === activeId
-                  const isEditing = editingId === sid
-                  return (
-                    <motion.div
-                      key={sid}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.04 }}
-                      onClick={() => !isEditing && loadSession(sess)}
-                      className={clsx(
-                        'group flex items-center gap-2 px-3 py-2.5 rounded-xl mb-1 cursor-pointer transition-all duration-200 border',
-                        isActive
-                          ? 'bg-blue-500/10 border-blue-500/25 shadow-sm shadow-blue-500/10'
-                          : 'border-transparent hover:bg-white/3 hover:border-white/6'
-                      )}
-                    >
-                      <div className={clsx('w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors', isActive ? 'bg-blue-400' : 'bg-slate-700 group-hover:bg-slate-500')} />
-                      <div className="flex-1 min-w-0">
-                        {isEditing ? (
-                          <input
-                            autoFocus
-                            value={editName}
-                            onChange={e => setEditName(e.target.value)}
-                            onKeyDown={e => { if (e.key === 'Enter') handleRename(sid); if (e.key === 'Escape') setEditingId(null) }}
-                            onBlur={() => handleRename(sid)}
-                            onClick={e => e.stopPropagation()}
-                            className="w-full bg-transparent text-xs text-white outline-none border-b border-blue-400/50"
-                          />
-                        ) : (
-                          <>
-                            <div className={clsx('text-xs font-medium truncate', isActive ? 'text-blue-100' : 'text-slate-400')}>
-                              {sess.name}
-                            </div>
-                            <div className="text-[10px] text-slate-700 mt-0.5">
-                              {sess.message_count || 0} messages
-                            </div>
-                          </>
-                        )}
-                      </div>
-                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={e => { e.stopPropagation(); setEditingId(sid); setEditName(sess.name) }} className="text-slate-600 hover:text-slate-300 p-0.5 transition-colors">
-                          <Edit3 size={11} />
-                        </button>
-                        <button onClick={e => handleDelete(e, sid)} className="text-slate-600 hover:text-red-400 p-0.5 transition-colors">
-                          <Trash2 size={11} />
-                        </button>
-                      </div>
-                    </motion.div>
-                  )
-                })
+      {/* Studio Nav */}
+      <nav className="px-2.5 pb-2 space-y-0.5 border-b border-atelier-border" aria-label="Studios">
+        {NAV_ITEMS.map((item) => {
+          const active = activePanel === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActivePanel(item.id)}
+              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+                active
+                  ? 'bg-atelier-accent-soft text-atelier-accent'
+                  : 'text-atelier-muted hover:text-atelier-text hover:bg-atelier-bg'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <item.icon size={15} />
+                {item.label}
+              </span>
+              {item.id === 'library' && documents.length > 0 && (
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-atelier-elevated border border-atelier-border text-atelier-muted">
+                  {documents.length}
+                </span>
               )}
-            </motion.div>
-          )}
+            </button>
+          )
+        })}
+      </nav>
 
-          {/* DOCS TAB */}
-          {tab === 'docs' && (
-            <motion.div key="docs" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              {/* Dropzone */}
-              <div
-                {...getRootProps()}
-                className={clsx(
-                  'border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all duration-200 mb-3',
-                  isDragActive
-                    ? 'border-blue-400/60 bg-blue-500/8'
-                    : 'border-white/8 hover:border-blue-400/30 hover:bg-white/2'
-                )}
-              >
-                <input {...getInputProps()} />
-                {uploading ? (
-                  <div>
-                    <Loader2 size={20} className="mx-auto mb-2 text-blue-400 animate-spin" />
-                    <div className="text-xs text-slate-500 mb-2">Indexing documents…</div>
-                    <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                      <motion.div
-                        className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
-                        initial={{ width: 0 }}
-                        animate={{ width: `${uploadProgress}%` }}
-                        transition={{ duration: 0.3 }}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <Upload size={18} className={clsx('mx-auto mb-2 transition-colors', isDragActive ? 'text-blue-400' : 'text-slate-600')} />
-                    <div className="text-xs text-slate-500">
-                      {isDragActive ? 'Drop PDFs here' : 'Drop PDFs or click to upload'}
-                    </div>
-                    <div className="text-[10px] text-slate-700 mt-1">Multiple files supported</div>
-                  </>
-                )}
-              </div>
-
-              {/* Docs list */}
-              {documents.length > 0 ? (
-                <>
-                  <div className="text-[10px] text-slate-700 uppercase tracking-widest mb-2 px-1">
-                    {documents.length} doc(s) · {totalChunks.toLocaleString()} chunks
-                  </div>
-                  {documents.map((doc, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.05 }}
-                      className={clsx(
-                        'flex items-start gap-2 p-2.5 rounded-xl mb-1.5 border transition-all cursor-pointer',
-                        selectedPdf === doc.filename
-                          ? 'bg-purple-500/10 border-purple-500/25'
-                          : 'bg-white/2 border-white/5 hover:border-white/10'
-                      )}
-                      onClick={() => setSelectedPdf(selectedPdf === doc.filename ? null : doc.filename)}
-                    >
-                      <FileText size={13} className="text-blue-400/60 mt-0.5 flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <div className="text-[11px] text-slate-400 truncate font-medium">{doc.filename}</div>
-                        <div className="text-[10px] text-slate-700 mt-0.5">{doc.pages}p · {doc.chunks} chunks</div>
-                      </div>
-                      {selectedPdf === doc.filename && <Check size={11} className="text-purple-400 flex-shrink-0 mt-0.5" />}
-                    </motion.div>
-                  ))}
-                </>
-              ) : (
-                <div className="text-center py-6 text-slate-700 text-xs">
-                  <FileText size={20} className="mx-auto mb-2 opacity-30" />
-                  No documents indexed
-                </div>
-              )}
-            </motion.div>
-          )}
-
-          {/* SETTINGS TAB */}
-          {tab === 'settings' && (
-            <motion.div key="settings" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
-              <div>
-                <div className="text-[10px] text-slate-700 uppercase tracking-widest mb-2 px-1">Search Mode</div>
-                {[
-                  { id: 'all', label: 'All Documents', desc: 'Search across every uploaded PDF' },
-                  { id: 'single', label: 'Single Document', desc: 'Focus on one selected PDF' },
-                ].map(opt => (
-                  <button
-                    key={opt.id}
-                    onClick={() => setSearchMode(opt.id)}
-                    className={clsx(
-                      'w-full flex items-center gap-3 p-3 rounded-xl mb-1.5 text-left border transition-all',
-                      searchMode === opt.id
-                        ? 'bg-blue-500/10 border-blue-500/25 text-blue-400'
-                        : 'bg-white/2 border-white/5 text-slate-500 hover:border-white/10'
-                    )}
-                  >
-                    <div className={clsx('w-2 h-2 rounded-full border-2 flex-shrink-0', searchMode === opt.id ? 'border-blue-400 bg-blue-400' : 'border-slate-600')} />
-                    <div>
-                      <div className="text-xs font-medium">{opt.label}</div>
-                      <div className="text-[10px] text-slate-700 mt-0.5">{opt.desc}</div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              <div>
-                <div className="text-[10px] text-slate-700 uppercase tracking-widest mb-2 px-1">Web Search</div>
-                <button
-                  onClick={() => setUseWebSearch(!useWebSearch)}
-                  className={clsx(
-                    'w-full flex items-center gap-3 p-3 rounded-xl border transition-all',
-                    useWebSearch
-                      ? 'bg-green-500/10 border-green-500/25 text-green-400'
-                      : 'bg-white/2 border-white/5 text-slate-500 hover:border-white/10'
-                  )}
+      {/* Session history */}
+      <div className="flex-1 flex flex-col min-h-0 px-2.5 pt-3">
+        <div className="px-1 pb-2 flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-atelier-subtle">
+            Conversations
+          </span>
+          <span className="font-mono text-[10px] text-atelier-subtle">{sessions.length}</span>
+        </div>
+        <div className="relative mb-2 px-0.5">
+          <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-atelier-subtle" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter history…"
+            className="w-full pl-7 pr-2 py-1.5 rounded-md border border-atelier-border bg-atelier-bg text-[11px] text-atelier-text"
+          />
+        </div>
+        <div className="flex-1 overflow-y-auto space-y-0.5 pb-2">
+          {filteredSessions.length === 0 ? (
+            <div className="py-8 text-center text-[11px] text-atelier-subtle">
+              No workspaces yet
+            </div>
+          ) : (
+            filteredSessions.map((sess) => {
+              const isActive = activeSession?.id === sess.id
+              const isEditing = editingId === sess.id
+              return (
+                <div
+                  key={sess.id}
+                  onClick={() => !isEditing && loadSession(sess)}
+                  className={`group flex items-center gap-2 px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${
+                    isActive
+                      ? 'bg-atelier-elevated border border-atelier-border-strong shadow-atelier-sm'
+                      : 'border border-transparent hover:bg-atelier-bg'
+                  }`}
                 >
-                  <Globe size={14} className="flex-shrink-0" />
-                  <div className="flex-1 text-left">
-                    <div className="text-xs font-medium">DuckDuckGo Web Search</div>
-                    <div className="text-[10px] text-slate-700 mt-0.5">Augment answers with live web results</div>
+                  <div className="min-w-0 flex-1">
+                    {isEditing ? (
+                      <input
+                        autoFocus
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleRename(sess.id)
+                          if (e.key === 'Escape') setEditingId(null)
+                        }}
+                        onBlur={() => handleRename(sess.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full bg-transparent text-xs text-atelier-text border-b border-atelier-accent outline-none"
+                      />
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-1.5">
+                          {sess.pinned && <Pin size={10} className="text-atelier-accent flex-shrink-0" />}
+                          <span className="text-xs font-medium text-atelier-text truncate">{sess.name}</span>
+                        </div>
+                        <div className="text-[10px] text-atelier-subtle mt-0.5 font-mono">
+                          {sess.document_count || 0} docs · {sess.message_count || 0} msgs
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <div className={clsx('w-8 h-4 rounded-full border transition-all relative', useWebSearch ? 'bg-green-500/30 border-green-500/40' : 'bg-white/5 border-white/10')}>
-                    <motion.div
-                      animate={{ x: useWebSearch ? 16 : 2 }}
-                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                      className={clsx('absolute top-0.5 w-3 h-3 rounded-full', useWebSearch ? 'bg-green-400' : 'bg-slate-600')}
-                    />
-                  </div>
-                </button>
-              </div>
-
-              <div>
-                <div className="text-[10px] text-slate-700 uppercase tracking-widest mb-2 px-1">Model</div>
-                <div className="p-3 rounded-xl bg-white/2 border border-white/5">
-                  <div className="text-xs text-slate-400 font-medium">Groq · LLaMA 3.3 70B</div>
-                  <div className="text-[10px] text-slate-700 mt-1">100% free · No billing · Ultra fast</div>
-                  <div className="flex items-center gap-1.5 mt-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                    <span className="text-[10px] text-green-500">Active</span>
+                  <div className="hidden group-hover:flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      title={sess.pinned ? 'Unpin' : 'Pin'}
+                      onClick={(e) => handlePin(e, sess)}
+                      className="p-1 rounded text-atelier-subtle hover:text-atelier-accent"
+                    >
+                      <Pin size={11} />
+                    </button>
+                    <button
+                      type="button"
+                      title="Rename"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setEditingId(sess.id)
+                        setEditName(sess.name)
+                      }}
+                      className="p-1 rounded text-atelier-subtle hover:text-atelier-text"
+                    >
+                      <Edit3 size={11} />
+                    </button>
+                    <button
+                      type="button"
+                      title="Archive"
+                      onClick={(e) => handleArchive(e, sess)}
+                      className="p-1 rounded text-atelier-subtle hover:text-atelier-text"
+                    >
+                      <Archive size={11} />
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete"
+                      onClick={(e) => handleDelete(e, sess.id)}
+                      className="p-1 rounded text-atelier-subtle hover:text-atelier-danger"
+                    >
+                      <Trash2 size={11} />
+                    </button>
                   </div>
                 </div>
-              </div>
-            </motion.div>
+              )
+            })
           )}
-
-        </AnimatePresence>
-      </div>
-
-      {/* Bottom status */}
-      <div className="px-4 py-3 border-t border-white/5">
-        <div className="flex items-center gap-2 text-[10px] text-slate-700">
-          <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse-dot" />
-          <span>{activeSession ? `Session: ${activeSession.name?.slice(0,20)}` : 'No active session'}</span>
         </div>
       </div>
-    </div>
+
+      {/* Footer */}
+      <div className="px-3.5 py-3 border-t border-atelier-border flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-atelier-text truncate">
+            {user?.display_name || 'Guest Researcher'}
+          </div>
+          <div className="text-[10px] text-atelier-subtle uppercase font-mono">
+            {user?.role || 'guest'} workspace
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          aria-label="Toggle light/dark theme"
+          className="p-1.5 rounded-lg border border-atelier-border bg-atelier-bg text-atelier-muted hover:text-atelier-text"
+        >
+          {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+        </button>
+      </div>
+    </aside>
   )
 }

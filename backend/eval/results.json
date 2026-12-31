@@ -1,0 +1,68 @@
+{
+  "benchmark": "DocuMind AI v3.0.0 Hybrid Retriever (BM25 + TF-IDF Cosine + RRF)",
+  "corpus_docs": 2,
+  "total_chunks": 5,
+  "ingestion_ms": 1371.7,
+  "num_queries": 6,
+  "recall_at_1": 0.8333,
+  "recall_at_3": 1.0,
+  "mrr": 0.9167,
+  "avg_query_latency_ms": 1.51,
+  "details": [
+    {
+      "query": "What two retrieval signals does Hybrid RAG combine?",
+      "expected_doc": "Hybrid_RAG_Architecture_Brief_2026.pdf",
+      "must_contain": "BM25",
+      "rank_found": 1,
+      "top_hit_file": "Hybrid_RAG_Architecture_Brief_2026.pdf",
+      "top_hit_page": 1,
+      "latency_ms": 1.37
+    },
+    {
+      "query": "How do you prevent citation drift during chunking?",
+      "expected_doc": "Hybrid_RAG_Architecture_Brief_2026.pdf",
+      "must_contain": "page_number",
+      "rank_found": 2,
+      "top_hit_file": "Hybrid_RAG_Architecture_Brief_2026.pdf",
+      "top_hit_page": 1,
+      "latency_ms": 1.05
+    },
+    {
+      "query": "How are uploaded documents treated for prompt injection mitigation?",
+      "expected_doc": "Hybrid_RAG_Architecture_Brief_2026.pdf",
+      "must_contain": "untrusted",
+      "rank_found": 1,
+      "top_hit_file": "Hybrid_RAG_Architecture_Brief_2026.pdf",
+      "top_hit_page": 1,
+      "latency_ms": 1.05
+    },
+    {
+      "query": "Which metrics evaluate retrieval coverage and ranking quality?",
+      "expected_doc": "Hybrid_RAG_Architecture_Brief_2026.pdf",
+      "must_contain": "Recall@K",
+      "rank_found": 1,
+      "top_hit_file": "Hybrid_RAG_Architecture_Brief_2026.pdf",
+      "top_hit_page": 1,
+      "latency_ms": 1.44
+    },
+    {
+      "query": "What round-trip efficiency range is cited for AC-coupled LFP systems?",
+      "expected_doc": "Grid_Scale_Solar_Storage_Economics.pdf",
+      "must_contain": "84-88%",
+      "rank_found": 1,
+      "top_hit_file": "Grid_Scale_Solar_Storage_Economics.pdf",
+      "top_hit_page": 1,
+      "latency_ms": 1.06
+    },
+    {
+      "query": "What strategic recommendation addresses regional cell supply shocks?",
+      "expected_doc": "Grid_Scale_Solar_Storage_Economics.pdf",
+      "must_contain": "supplier",
+      "rank_found": 1,
+      "top_hit_file": "Grid_Scale_Solar_Storage_Economics.pdf",
+      "top_hit_page": 1,
+      "latency_ms": 3.06
+    }
+  ],
+  "limitations": "Measured on a small original 2-document synthetic benchmark using the TF-IDF cosine + BM25 backend (no external LLM calls or GPU embeddings). Results should not be generalized to large noisy multi-hundred-PDF corpora without running domain-specific evaluation."
+}

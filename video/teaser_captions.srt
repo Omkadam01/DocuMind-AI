@@ -1,0 +1,39 @@
+1
+00:00:00,150 --> 00:00:05,350
+Introducing DocuMind AI 3.0. Turn information into intelligence.
+
+2
+00:00:05,650 --> 00:00:09,850
+Meet The Knowledge Atelier, designed for calm, focused reading.
+
+3
+00:00:10,150 --> 00:00:13,850
+Switch seamlessly between warm alabaster light and graphite dark.
+
+4
+00:00:14,150 --> 00:00:18,850
+Launch an isolated sample workspace with two indexed PDFs.
+
+5
+00:00:19,150 --> 00:00:24,850
+Click any inline citation to verify the exact source page and passage.
+
+6
+00:00:25,150 --> 00:00:29,350
+Upload PDF, DOCX, text, or Markdown with real progress and deduplication.
+
+7
+00:00:29,650 --> 00:00:33,850
+Synthesize findings across documents inside Research Studio.
+
+8
+00:00:34,150 --> 00:00:37,850
+Turn readings into flashcards and quizzes in Study Studio.
+
+9
+00:00:38,150 --> 00:00:44,350
+Benchmarked transparently across BM25, TF-IDF, and Hybrid RRF retrieval.
+
+10
+00:00:44,650 --> 00:00:49,850
+DocuMind AI 3.0, by Om Kiran Kadam. Explore it on GitHub.

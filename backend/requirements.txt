@@ -1,24 +1,27 @@
-# DocuMind AI v2 — Backend Requirements
+# DocuMind AI v3.0.0 — Core Backend Requirements
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
 python-multipart>=0.0.12
+pydantic>=2.7.0
 
-# LLM
+# LLM Provider (free tier available at console.groq.com)
 groq>=0.11.0
 
-# RAG Stack
-langchain>=0.2.0
-langchain-community>=0.2.0
-langchain-text-splitters>=0.2.0
-faiss-cpu>=1.8.0
-sentence-transformers>=2.7.0
-
-# PDF
+# PDF Parsing & Document Export
 pypdf>=4.2.0
+reportlab>=4.1.0
 
-# Web Search
+# Optional Web Search Augmentation
 duckduckgo-search>=6.0.0
 
-# DB & Utils
+# Config & Numerics
 python-dotenv>=1.0.0
 numpy>=1.26.0
+
+# Testing
+pytest>=8.0.0
+httpx>=0.27.0
+
+# Optional Dense Embeddings (install for neural vector retrieval alongside BM25)
+# sentence-transformers>=2.7.0
+# faiss-cpu>=1.8.0

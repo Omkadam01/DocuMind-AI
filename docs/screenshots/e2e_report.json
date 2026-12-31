@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {"check": "landing_desktop_light", "passed": true, "detail": "1440x900 Light theme"},
+    {"check": "no_horizontal_overflow_desktop", "passed": true, "detail": "1440x900"},
+    {"check": "landing_desktop_dark", "passed": true, "detail": "1440x900 Dark theme"},
+    {"check": "sample_workspace_loaded", "passed": true, "detail": "Live /auth/demo endpoint"},
+    {"check": "evidence_inspector_opened", "passed": true, "detail": "Inline [C1] citation click"},
+    {"check": "workspace_dark_mode", "passed": true, "detail": "Dark workspace + inspector"},
+    {"check": "document_library_view", "passed": true, "detail": "2 indexed sample PDFs"},
+    {"check": "research_studio_view", "passed": true, "detail": "All 7 synthesis modes visible"},
+    {"check": "study_studio_view", "passed": true, "detail": "Flashcards/Quiz/Defs/Notes"},
+    {"check": "artifacts_view", "passed": true, "detail": "Artifacts & Exports panel"},
+    {"check": "settings_diagnostics_view", "passed": true, "detail": "Live /health diagnostics"},
+    {"check": "command_palette_shortcut", "passed": true, "detail": "Ctrl+K / Escape"},
+    {"check": "no_horizontal_overflow_tablet", "passed": true, "detail": "768x1024"},
+    {"check": "no_horizontal_overflow_mobile", "passed": true, "detail": "390x844"},
+    {"check": "workspace_mobile_loaded", "passed": true, "detail": "390x844 mobile drawer starts closed"}
+  ],
+  "passed": 15,
+  "total": 15,
+  "console_errors": []
+}

@@ -1,67 +1,43 @@
-# ── Python / Backend ──────────────────────────────────────
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-.Python
-*.egg-info/
-dist/
-build/
-*.egg
-.eggs/
-
-# Virtual environments
-venv/
-.venv/
-env/
-ENV/
-
-# Environment variables (NEVER commit these)
+# Environments & Secrets
 .env
 .env.local
-.env.production
-.env.development
 *.env
+!.env.example
 
-# Database & uploads
-*.db
-*.sqlite
-*.sqlite3
-uploads/
-backend/uploads/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
 
-# ── Node / Frontend ────────────────────────────────────────
+# Node / Frontend
 node_modules/
-frontend/node_modules/
-
-# Build output
 frontend/dist/
-dist/
 
-# Vite cache
-.vite/
-frontend/.vite/
+# Persistent runtime data & databases
+backend/data/
+backend/uploads/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
 
-# ── IDE & OS ───────────────────────────────────────────────
-.vscode/
-.idea/
-*.swp
-*.swo
+# Temporary video frame/audio intermediates
+video/assets/
+video/raw/
+video/audio_work/
+video/cinematic_work/
+video/backup_silent/
+
+# OS & Editors
 .DS_Store
 Thumbs.db
-desktop.ini
+.vscode/
+.idea/
 
-# ── Logs ──────────────────────────────────────────────────
-*.log
-logs/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# Intermediate video build assets (keep final MP4s or publish via GitHub Releases)
+video/assets/
+video/raw/
+video/*.txt
 
-# ── Docker ────────────────────────────────────────────────
-.dockerignore
-
-# ── Misc ──────────────────────────────────────────────────
-*.zip
-*.tar.gz
-.cache/
