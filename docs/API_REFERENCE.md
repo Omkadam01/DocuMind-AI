@@ -10,7 +10,9 @@ All workspace, document, chat, studio, and artifact endpoints require `Authoriza
 | `GET` | `/` | No | Service name, version, docs link |
 | `GET` | `/health` | No | Liveness probe, version, `llm_configured`, retrieval backend |
 | `GET` | `/ready` | No | Readiness probe verifying SQLite and storage access |
-| `GET` | `/models` | No | Supported Groq model catalog |
+| `GET` | `/models` | No | Groq catalog intersected with application-supported models, with provider and inference status |
+
+`/health` is the backend liveness endpoint. `/ready` checks SQLite and reports separate provider diagnostics. In `/models`, a model listed as available was found in the authenticated Groq catalog. The `llm_inference_status` tracks a recent request and is `unverified` until a completion succeeds or fails.
 
 ## Authentication
 | Method | Endpoint | Description |
@@ -59,3 +61,7 @@ All workspace, document, chat, studio, and artifact endpoints require `Authoriza
 | `PATCH` | `/artifacts/{id}` | Edit artifact title/content |
 | `DELETE` | `/artifacts/{id}` | Delete artifact |
 | `GET` | `/artifacts/{id}/export?format=` | Export as `md`, `txt`, `csv`, `pdf`, or `docx` |
+
+## Model selection and failure handling
+
+The default is GPT-OSS 120B, with GPT-OSS 20B as the configured fallback. Unsupported model IDs select the server default. REST answers and successful SSE `done` events report the producing model. SSE `status` and `citations` events report retrieval and sources, and `token` events carry visible answer content. Provider outages return a sanitized 503, provider rate limits return 429, and an open SSE response reports failures through a terminal `error` event with `status_code`. Interrupted streams do not append tokens from a second model.

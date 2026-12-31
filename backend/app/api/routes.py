@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from contextlib import aclosing
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -145,7 +146,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     auth_service = AuthService(db, token_ttl_hours=cfg.token_ttl_hours)
     repo = WorkspaceRepository(db, cfg.uploads_dir, chunk_size=cfg.chunk_size, chunk_overlap=cfg.chunk_overlap)
     retriever = HybridRetriever(embedding_model=cfg.embedding_model, embedding_backend=cfg.embedding_backend)
-    llm = LLMService(api_key=cfg.groq_api_key, default_model=cfg.default_model)
+    llm = LLMService(
+        api_key=cfg.groq_api_key,
+        default_model=cfg.default_model,
+        fallback_model=cfg.fallback_model,
+        reasoning_effort=cfg.reasoning_effort,
+    )
     limiter = RateLimiter()
 
     app = FastAPI(
@@ -196,7 +202,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "status": "healthy",
             "version": cfg.app_version,
             "llm_configured": llm.is_configured,
-            "default_model": cfg.default_model,
+            "default_model": llm.default_model,
             "retrieval_backend": f"hybrid(bm25+{retriever.semantic_backend})",
             "storage_mode": "ephemeral" if str(cfg.data_dir).startswith("/tmp") else "persistent",
             "timestamp": utc_now_iso(),
@@ -207,17 +213,21 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         try:
             with db.connect() as conn:
                 conn.execute("SELECT 1").fetchone()
-            return {"ready": True, "database": "ok", "storage": cfg.data_dir.exists()}
         except Exception as exc:
             raise HTTPException(status_code=503, detail="Database unavailable.") from exc
+        diagnostics = app.state.llm.model_diagnostics()
+        return {
+            "ready": True,
+            "database": "ok",
+            "storage": cfg.data_dir.exists(),
+            "llm_configured": diagnostics["llm_configured"],
+            "llm_model_availability": diagnostics["llm_model_availability"],
+            "llm_inference_status": diagnostics["llm_inference_status"],
+        }
 
     @app.get("/models")
     def list_models():
-        return {
-            "default_model": cfg.default_model,
-            "llm_configured": llm.is_configured,
-            "models": list(cfg.supported_models),
-        }
+        return app.state.llm.model_diagnostics()
 
     # ── Authentication & Isolated Workspaces ─────────────────────────────────
 
@@ -509,7 +519,6 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         )
         page_refs = extract_page_refs(citations)
         sources = sorted({c["filename"] for c in citations if c.get("kind") == "document"})
-        chosen_model = req.model if req.model in {m["id"] for m in cfg.supported_models} else cfg.default_model
         evidence_status = (
             "grounded" if scored_chunks else ("web-assisted" if web_results else ("general" if chat_mode == "general" else "insufficient"))
         )
@@ -521,7 +530,6 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "web_results": web_results,
             "retrieval_mode": retrieval_mode,
             "chat_mode": chat_mode,
-            "model": chosen_model,
             "pipeline_events": pipeline_events,
             "evidence_status": evidence_status,
             "has_docs": bool(docs),
@@ -566,9 +574,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             }
 
         try:
-            answer = request.app.state.llm.complete(ctx["messages"], model=ctx["model"])
+            result = request.app.state.llm.complete(ctx["messages"], model=req.model)
         except LLMUnavailableError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None
+        answer = result.content
 
         repo.save_message(req.session_id, "user", req.question, chat_mode=ctx["chat_mode"])
         repo.save_message(
@@ -581,7 +590,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             web_results=ctx["web_results"],
             retrieval_mode=ctx["retrieval_mode"],
             chat_mode=ctx["chat_mode"],
-            model=ctx["model"],
+            model=result.model,
             pipeline_events=ctx["pipeline_events"],
             follow_ups=ctx["follow_ups"],
             evidence_status=ctx["evidence_status"],
@@ -596,7 +605,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "web_results": ctx["web_results"],
             "retrieval_mode": ctx["retrieval_mode"],
             "chat_mode": ctx["chat_mode"],
-            "model": ctx["model"],
+            "model": result.model,
             "pipeline_events": ctx["pipeline_events"],
             "evidence_status": ctx["evidence_status"],
             "follow_ups": ctx["follow_ups"],
@@ -604,7 +613,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         }
 
     @app.post("/ask/stream")
-    async def ask_question_stream(req: QuestionRequest, request: Request, user: AuthenticatedUser = Depends(require_user)):
+    def ask_question_stream(req: QuestionRequest, request: Request, user: AuthenticatedUser = Depends(require_user)):
         limiter.check(f"chat:{client_identifier(request, user.id)}", cfg.rate_limit_chat_rpm)
         ctx = _prepare_qa(req, user)
 
@@ -653,18 +662,22 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 )
                 return
 
-            yield _sse_event("status", {"stage": "generate", "label": f"Generating with {ctx['model']}"})
+            yield _sse_event("status", {"stage": "generate", "label": "Waiting for a live AI response"})
 
             full_parts: List[str] = []
+            actual_model = None
             try:
-                for token in request.app.state.llm.stream(ctx["messages"], model=ctx["model"]):
-                    if await request.is_disconnected():
-                        logger.info("Client disconnected mid-stream for session %s", req.session_id)
-                        break
-                    full_parts.append(token)
-                    yield _sse_event("token", {"text": token})
+                async with aclosing(request.app.state.llm.stream(ctx["messages"], model=req.model)) as stream:
+                    async for part in stream:
+                        if not full_parts:
+                            actual_model = part.model
+                            yield _sse_event("status", {
+                                "stage": "generate", "label": f"Generating with {actual_model}", "model": actual_model,
+                            })
+                        full_parts.append(part.content)
+                        yield _sse_event("token", {"text": part.content})
             except LLMUnavailableError as exc:
-                yield _sse_event("error", {"detail": str(exc)})
+                yield _sse_event("error", {"detail": str(exc), "status_code": exc.status_code})
                 return
 
             full_answer = "".join(full_parts)
@@ -679,7 +692,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                     web_results=ctx["web_results"],
                     retrieval_mode=ctx["retrieval_mode"],
                     chat_mode=ctx["chat_mode"],
-                    model=ctx["model"],
+                    model=actual_model,
                     pipeline_events=ctx["pipeline_events"],
                     follow_ups=ctx["follow_ups"],
                     evidence_status=ctx["evidence_status"],
@@ -687,7 +700,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             yield _sse_event(
                 "done",
                 {
-                    "model": ctx["model"],
+                    "model": actual_model,
+                    "citation_audit": audit_citations(full_answer, ctx["citations"]),
                     "follow_ups": ctx["follow_ups"],
                     "timestamp": utc_now_iso(),
                 },
@@ -726,10 +740,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 documents=selected,
                 pages_by_doc=pages_by_doc,
                 custom_focus=req.custom_focus,
-                model=req.model if req.model in {m["id"] for m in cfg.supported_models} else cfg.default_model,
+                model=req.model,
             )
         except LLMUnavailableError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None
 
         artifact = None
         if req.save_artifact and result.get("content"):
@@ -774,10 +788,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 difficulty=req.difficulty,
                 count=req.count,
                 topic=req.topic,
-                model=req.model if req.model in {m["id"] for m in cfg.supported_models} else cfg.default_model,
+                model=req.model,
             )
         except LLMUnavailableError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            raise HTTPException(status_code=exc.status_code, detail=str(exc)) from None
 
         artifact = None
         if req.save_artifact:

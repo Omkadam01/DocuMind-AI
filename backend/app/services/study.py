@@ -81,11 +81,11 @@ def generate_study_material(
         {"role": "user", "content": source_clause},
     ]
 
-    raw = llm.complete(messages, model=model, temperature=0.3, max_tokens=2200)
+    output = llm.complete(messages, model=model, temperature=0.3, max_tokens=2200)
     items = None
     if mode in ("flashcards", "quiz", "definitions"):
         try:
-            parsed = _extract_json_array(raw)
+            parsed = _extract_json_array(output.content)
             if isinstance(parsed, list):
                 items = parsed
         except Exception:
@@ -94,9 +94,9 @@ def generate_study_material(
     return {
         "mode": mode,
         "difficulty": difficulty,
-        "content": raw,
+        "content": output.content,
         "items": items,
         "citations": citations,
-        "model": model or llm.default_model,
+        "model": output.model,
         "live_generated": True,
     }

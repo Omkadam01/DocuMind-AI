@@ -5,40 +5,50 @@ from __future__ import annotations
 import io
 import zipfile
 from pathlib import Path
-from typing import Dict, Iterator, List, Optional
+from typing import AsyncIterator, Dict, List, Optional
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.routes import create_app
-from app.core.config import Settings
+from app.core.config import GROQ_MODELS, Settings
 from app.services.export import generate_simple_pdf
-from app.services.llm import LLMService
+from app.services.llm import LLMOutput, LLMService
 
 
 class FakeLLM(LLMService):
     """Deterministic test double for isolated unit/integration tests."""
 
     def __init__(self):
-        super().__init__(api_key="test-fake-key", default_model="llama-3.3-70b-versatile")
+        super().__init__(api_key="test-fake-key")
 
     @property
     def is_configured(self) -> bool:
         return True
 
-    def complete(self, messages: List[Dict[str, str]], model: Optional[str] = None, temperature: float = 0.25, max_tokens: int = 1800) -> str:
+    def model_diagnostics(self):
+        return {
+            "default_model": self.default_model,
+            "llm_configured": True,
+            "llm_model_availability": "available",
+            "llm_inference_status": "unverified",
+            "models": list(GROQ_MODELS),
+        }
+
+    def complete(self, messages: List[Dict[str, str]], model: Optional[str] = None, temperature: float = 0.25, max_tokens: int = 1800) -> LLMOutput:
+        chosen = model or self.default_model
         sys_msg = messages[0]["content"] if messages else ""
         if "JSON array" in sys_msg and "front" in sys_msg:
-            return '[{"front": "What is RRF?", "back": "Reciprocal Rank Fusion combines ranked lists.", "citation": "C1"}]'
+            return LLMOutput('[{"front": "What is RRF?", "back": "Reciprocal Rank Fusion combines ranked lists.", "citation": "C1"}]', chosen)
         if "JSON array" in sys_msg and "correct_index" in sys_msg:
-            return '[{"question": "Which method fuses BM25 and dense search?", "options": ["RRF", "KNN", "PCA", "SVD"], "correct_index": 0, "explanation": "RRF combines ranks across retrievers.", "citation": "C1"}]'
+            return LLMOutput('[{"question": "Which method fuses BM25 and dense search?", "options": ["RRF", "KNN", "PCA", "SVD"], "correct_index": 0, "explanation": "RRF combines ranks across retrievers.", "citation": "C1"}]', chosen)
         if "JSON array" in sys_msg and "definition" in sys_msg:
-            return '[{"term": "BM25", "definition": "A probabilistic lexical ranking function.", "citation": "C1"}]'
-        return "Based on the uploaded document, **hybrid retrieval** combines BM25 and semantic ranking using RRF [C1]."
+            return LLMOutput('[{"term": "BM25", "definition": "A probabilistic lexical ranking function.", "citation": "C1"}]', chosen)
+        return LLMOutput("Based on the uploaded document, **hybrid retrieval** combines BM25 and semantic ranking using RRF [C1].", chosen)
 
-    def stream(self, messages: List[Dict[str, str]], model: Optional[str] = None, temperature: float = 0.25, max_tokens: int = 1800) -> Iterator[str]:
+    async def stream(self, messages: List[Dict[str, str]], model: Optional[str] = None, temperature: float = 0.25, max_tokens: int = 1800) -> AsyncIterator[LLMOutput]:
         for tok in ["Hybrid ", "retrieval ", "uses ", "RRF ", "[C1]."]:
-            yield tok
+            yield LLMOutput(tok, model or self.default_model)
 
 
 @pytest.fixture()

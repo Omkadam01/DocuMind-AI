@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from 'react'
 import { Settings, Sun, Moon, Monitor, Activity, Shield, Keyboard, LogOut } from 'lucide-react'
-import { healthCheck, logoutUser, setStoredToken } from '../lib/api'
+import { fetchModels, healthCheck, logoutUser, setStoredToken } from '../lib/api'
 import { useStore } from '../lib/store'
 
 export default function SettingsView() {
   const {
-    theme, setTheme, models, selectedModel, setSelectedModel,
+    theme, setTheme, models, modelCatalogVerified, setModelCatalog, selectedModel, setSelectedModel,
     topK, setTopK, user, setUser, setView, setActiveSession,
     setSessions, setMessages, setDocuments, setArtifacts,
   } = useStore()
   const [diag, setDiag] = useState(null)
+  const [provider, setProvider] = useState(null)
 
   useEffect(() => {
     healthCheck().then(setDiag).catch(() => setDiag({ status: 'unreachable' }))
+    fetchModels().then((catalog) => {
+      setModelCatalog(catalog)
+      setProvider(catalog)
+    }).catch(() => setProvider(null))
   }, [])
 
   const handleLogout = async () => {
@@ -71,18 +76,14 @@ export default function SettingsView() {
         <div>
           <label className="block text-xs text-atelier-muted mb-1.5">Active Groq model</label>
           <select
-            value={selectedModel}
+            value={modelCatalogVerified ? selectedModel || '' : ''}
+            disabled={!modelCatalogVerified || !models.length}
             onChange={(e) => setSelectedModel(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border border-atelier-border bg-atelier-bg text-sm text-atelier-text"
           >
-            {(models.length
-              ? models
-              : [
-                  { id: 'llama-3.3-70b-versatile', label: 'LLaMA 3.3 70B Versatile' },
-                  { id: 'llama-3.1-8b-instant', label: 'LLaMA 3.1 8B Instant' },
-                  { id: 'mixtral-8x7b-32768', label: 'Mixtral 8x7B' },
-                ]
-            ).map((m) => (
+            {!modelCatalogVerified && <option value="">Model availability unverified</option>}
+            {modelCatalogVerified && !models.length && <option value="">No models available</option>}
+            {modelCatalogVerified && models.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.label} ({m.provider || 'Groq'})
               </option>
@@ -124,9 +125,23 @@ export default function SettingsView() {
             <div className="text-atelier-text mt-0.5 truncate">{diag?.retrieval_backend || '—'}</div>
           </div>
           <div className="p-3 rounded-lg bg-atelier-bg border border-atelier-border">
-            <div className="text-atelier-subtle text-[10px]">Live LLM Configured</div>
+            <div className="text-atelier-subtle text-[10px]">Groq Configuration</div>
             <div className="text-atelier-text mt-0.5">
-              {diag ? (diag.llm_configured ? 'Yes (Groq)' : 'Missing GROQ_API_KEY') : '—'}
+              {provider ? (provider.llm_configured ? 'Configured' : 'Missing API key') : 'Unverified'}
+            </div>
+          </div>
+          <div className="p-3 rounded-lg bg-atelier-bg border border-atelier-border">
+            <div className="text-atelier-subtle text-[10px]">Models Available</div>
+            <div className="text-atelier-text mt-0.5">
+              {provider ? models.length || 'None confirmed' : 'Unverified'}
+            </div>
+          </div>
+          <div className="p-3 rounded-lg bg-atelier-bg border border-atelier-border">
+            <div className="text-atelier-subtle text-[10px]">Live Inference</div>
+            <div className="text-atelier-text mt-0.5">
+              {{ available: 'Recent request succeeded', unavailable: 'Unavailable', unverified: 'Unverified' }[
+                provider?.llm_inference_status
+              ] || 'Unverified'}
             </div>
           </div>
         </div>
@@ -152,7 +167,7 @@ export default function SettingsView() {
         </h2>
         <p className="text-xs text-atelier-muted leading-relaxed">
           Signed in as <strong className="text-atelier-text">{user?.display_name || 'Guest'}</strong>
-          {user?.email ? ` (${user.email})` : ` (${user?.role || 'guest'} workspace)`}. Uploaded files are stored in the server&apos;s persistent data directory scoped to your account ID. Relevant retrieved passages are transmitted to Groq only when you submit a query or studio task.
+          {user?.email ? ` (${user.email})` : ` (${user?.role || 'guest'} workspace)`}. Uploaded files are scoped to your account. The public demo uses temporary storage that can reset when the backend restarts. Relevant retrieved passages are transmitted to Groq only when you submit a query or studio task.
         </p>
         <button
           type="button"

@@ -114,6 +114,7 @@ export async function streamAskQuestion(payload, { onStatus, onCitations, onToke
 
   const decoder = new TextDecoder()
   let buffer = ''
+  let terminalEvent = false
 
   while (true) {
     const { done, value } = await reader.read()
@@ -140,10 +141,16 @@ export async function streamAskQuestion(payload, { onStatus, onCitations, onToke
       if (eventName === 'status') onStatus?.(parsed)
       else if (eventName === 'citations') onCitations?.(parsed)
       else if (eventName === 'token') onToken?.(parsed.text || '')
-      else if (eventName === 'done') onDone?.(parsed)
-      else if (eventName === 'error') onError?.(parsed.detail || 'Streaming error')
+      else if (eventName === 'done') {
+        terminalEvent = true
+        onDone?.(parsed)
+      } else if (eventName === 'error') {
+        terminalEvent = true
+        onError?.(parsed.detail || 'Streaming error')
+      }
     }
   }
+  if (!terminalEvent) throw new Error('The connection closed before the answer finished. Please retry.')
 }
 
 // ── Research & Study Studios ─────────────────────────────────────────────────

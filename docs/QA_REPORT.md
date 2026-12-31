@@ -3,7 +3,7 @@
 **Date:** 2026-12-30  
 **Branch:** `release/v3.0.0`
 
-## Verified Test Suites
+## Release-candidate baseline
 
 ### 1. Backend (`py -3.13 -m pytest -v` in `backend/`)
 Result: **10 passed, 0 failed** (2 deprecation warnings, 30.70s)
@@ -40,7 +40,8 @@ Result: **Passed** (4 original PDFs, 13 chunks, 16 queries incl. cross-doc & una
 2. Demo workspace sidebar showed `0 docs · 0 msgs` immediately after creation. Fixed in `frontend/src/App.jsx` by refreshing `listSessions()`.
 3. Mobile top-bar `"2 sources"` chip wrapped onto two lines at `390px`. Fixed with `whitespace-nowrap flex-shrink-0` in `frontend/src/App.jsx`.
 
-## Items Requiring External Authorization
-- Live Groq API inference verification (requires `GROQ_API_KEY` accessible locally or on Railway).
-- Pushing `release/v3.0.0` and tags via authenticated Git remote (`gh` token proxy blocks raw `git push` inside sandbox).
-- Redeploying Railway (`DocuMind-AI` service exists with `GROQ_API_KEY` set) and linking/promoting the existing Vercel project.
+## GPT-OSS migration
+
+The expanded retrieval benchmark was rerun with the original four documents and 16 queries. Recall and MRR matched the baseline. This benchmark measures retrieval independently of answer generation. Live checks need to cover GPT-OSS answers, citation correctness, streaming, and both studios.
+
+The migration backend suite passed 19 tests under Python 3.13, including mocked Groq SDK requests and streams, fallback attribution, credential redaction, and obsolete model IDs. The frontend build passed. Mocked provider tests do not verify availability for the deployed Groq account.

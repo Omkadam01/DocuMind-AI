@@ -1,6 +1,23 @@
 import { create } from 'zustand'
 
 const THEME_KEY = 'documind_theme'
+const MODEL_KEY = 'documind_model'
+const FALLBACK_MODELS = [
+  { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B', provider: 'Groq' },
+  { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', provider: 'Groq' },
+]
+const DEFAULT_MODEL = FALLBACK_MODELS[0].id
+
+const readModelPreference = () => {
+  try {
+    const saved = localStorage.getItem(MODEL_KEY)
+    if (FALLBACK_MODELS.some(({ id }) => id === saved)) return saved
+    if (saved) localStorage.removeItem(MODEL_KEY)
+  } catch {
+    // Storage may be disabled.
+  }
+  return null
+}
 
 const initialTheme = () => {
   try {
@@ -84,12 +101,29 @@ export const useStore = create((set) => ({
   setChatMode: (chatMode) => set({ chatMode }),
   useWebSearch: false,
   setUseWebSearch: (useWebSearch) => set({ useWebSearch }),
-  selectedModel: 'llama-3.3-70b-versatile',
-  setSelectedModel: (selectedModel) => set({ selectedModel }),
-  models: [],
-  setModels: (models) => set({ models }),
-  llmConfigured: false,
-  setLlmConfigured: (llmConfigured) => set({ llmConfigured }),
+  selectedModel: readModelPreference() || DEFAULT_MODEL,
+  setSelectedModel: (selectedModel) => set((state) => {
+    if (!state.models.some(({ id }) => id === selectedModel)) return state
+    try {
+      localStorage.setItem(MODEL_KEY, selectedModel)
+    } catch {
+      // The selection still applies to this workspace.
+    }
+    return { preferredModel: selectedModel, selectedModel }
+  }),
+  preferredModel: readModelPreference(),
+  models: FALLBACK_MODELS,
+  modelCatalogVerified: false,
+  setModelCatalog: ({ models: registry = [], default_model: defaultModel }) => set(({ preferredModel }) => {
+    const models = registry.filter(({ id }) => FALLBACK_MODELS.some((supported) => supported.id === id))
+    const available = models.map(({ id }) => id)
+    return {
+      models,
+      modelCatalogVerified: true,
+      selectedModel: [preferredModel, defaultModel, DEFAULT_MODEL, ...available]
+        .find((id) => available.includes(id)) || null,
+    }
+  }),
   topK: 8,
   setTopK: (topK) => set({ topK }),
 
