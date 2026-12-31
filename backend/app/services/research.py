@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Dict, List, Sequence
 
 from app.rag.prompts import INJECTION_GUARD
-from app.services.llm import LLMService, LLMUnavailableError
+from app.services.llm import LLMService
 
 TASK_INSTRUCTIONS = {
     "summary": (
@@ -108,7 +108,7 @@ def run_research_task(
             "task": task_key,
             "content": "No readable document text is available for analysis.",
             "citations": [],
-            "model": model or llm.default_model,
+            "model": "system-guidance",
             "live_generated": False,
         }
 
@@ -129,14 +129,11 @@ def run_research_task(
         },
     ]
 
-    try:
-        output = llm.complete(messages, model=model, temperature=0.2, max_tokens=2200)
-        return {
-            "task": task_key,
-            "content": output,
-            "citations": citations,
-            "model": model or llm.default_model,
-            "live_generated": True,
-        }
-    except LLMUnavailableError as exc:
-        raise exc
+    output = llm.complete(messages, model=model, temperature=0.2, max_tokens=2200)
+    return {
+        "task": task_key,
+        "content": output.content,
+        "citations": citations,
+        "model": output.model,
+        "live_generated": True,
+    }

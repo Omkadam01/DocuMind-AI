@@ -73,7 +73,7 @@ export default function ChatArea({ onNewSession }) {
       web_results: [],
       retrieval_mode: '',
       evidence_status: '',
-      model: selectedModel,
+      model: null,
       follow_ups: [],
       timestamp: new Date().toISOString(),
     }
@@ -94,7 +94,10 @@ export default function ChatArea({ onNewSession }) {
         },
         {
           signal: controller.signal,
-          onStatus: (ev) => setPipelineStatus(ev.label || ''),
+          onStatus: (ev) => {
+            if (ev.model) accMeta = { ...accMeta, model: ev.model }
+            setPipelineStatus(ev.label || '')
+          },
           onCitations: (data) => {
             accMeta = { ...accMeta, ...data }
             setLiveMsg({ ...accMeta, content: accText })
@@ -104,7 +107,13 @@ export default function ChatArea({ onNewSession }) {
             setLiveMsg({ ...accMeta, content: accText })
           },
           onDone: (meta) => {
-            accMeta = { ...accMeta, model: meta.model || accMeta.model, follow_ups: meta.follow_ups || [], timestamp: meta.timestamp || accMeta.timestamp }
+            accMeta = {
+              ...accMeta,
+              model: meta.model || accMeta.model,
+              citation_audit: meta.citation_audit,
+              follow_ups: meta.follow_ups || [],
+              timestamp: meta.timestamp || accMeta.timestamp,
+            }
             setMessages([...baseHistory, userMsg, { ...accMeta, content: accText }])
             setLiveMsg(null)
             setPipelineStatus('')
@@ -331,7 +340,7 @@ export default function ChatArea({ onNewSession }) {
           </div>
           <div className="flex items-center justify-between px-1 text-[10px] text-atelier-subtle">
             <span>Enter to send · Shift+Enter for newline · Ctrl/⌘K for commands</span>
-            <span className="font-mono">{selectedModel}</span>
+            <span className="font-mono">{selectedModel || 'Model unavailable'}</span>
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@
 
 **Turn information into intelligence.**
 
-An evidence-grounded AI workspace for document analysis, research, learning, and knowledge discovery — built with React 18, FastAPI, Hybrid RAG (BM25 + Semantic RRF), True SSE Streaming, and Groq LLaMA 3.3.
+An evidence-grounded AI workspace for document analysis, research, learning, and knowledge discovery — built with React 18, FastAPI, Hybrid RAG (BM25 + Semantic RRF), True SSE Streaming, and Groq GPT-OSS.
 
 [![CI](https://github.com/Omkadam01/DocuMind-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Omkadam01/DocuMind-AI/actions)
 ![Version](https://img.shields.io/badge/release-v3.0.0-0f766e?style=flat-square)
@@ -45,12 +45,19 @@ flowchart LR
   API --> RAG["Hybrid Retriever (BM25 + Semantic + RRF)"]
   Store --> RAG
   RAG --> Prompts["Prompt Builder (Injection Guard + Citations)"]
-  Prompts --> LLM["Groq API (LLaMA 3.3 70B / 8B / Mixtral)"]
+  Prompts --> LLM["Groq API (GPT-OSS 120B / 20B)"]
   API --> Web["DuckDuckGo Optional Search"]
   API --> Export["Export Service (MD / TXT / CSV / PDF / DOCX)"]
 ```
 
 ---
+
+## Public Demo
+
+- [Application](https://documind-ai-beige.vercel.app/)
+- [API health](https://documind-ai-jr89.onrender.com/health) and [API reference](https://documind-ai-jr89.onrender.com/docs)
+
+The Render Free backend can take time to wake up. Its temporary storage may reset on restart or redeploy, including accounts, documents, sessions, and artifacts.
 
 ## Quick Start
 

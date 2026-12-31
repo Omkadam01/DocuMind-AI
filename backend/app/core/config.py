@@ -9,6 +9,27 @@ from pathlib import Path
 from typing import List
 
 
+PRIMARY_GROQ_MODEL = "openai/gpt-oss-120b"
+LIGHTWEIGHT_GROQ_MODEL = "openai/gpt-oss-20b"
+GROQ_MODELS = (
+    {
+        "id": PRIMARY_GROQ_MODEL,
+        "label": "GPT-OSS 120B",
+        "provider": "Groq",
+        "description": "Grounded synthesis and multi-document analysis",
+        "context_window": 131072,
+    },
+    {
+        "id": LIGHTWEIGHT_GROQ_MODEL,
+        "label": "GPT-OSS 20B",
+        "provider": "Groq",
+        "description": "Lightweight model for concise answers and study drills",
+        "context_window": 131072,
+    },
+)
+GROQ_MODEL_IDS = frozenset(model["id"] for model in GROQ_MODELS)
+
+
 def _parse_origins(raw: str) -> List[str]:
     origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
     return origins or [
@@ -30,7 +51,9 @@ class Settings:
 
     # LLM & Retrieval providers
     groq_api_key: str = field(default_factory=lambda: os.getenv("GROQ_API_KEY", ""))
-    default_model: str = field(default_factory=lambda: os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"))
+    default_model: str = field(default_factory=lambda: os.getenv("GROQ_MODEL", PRIMARY_GROQ_MODEL))
+    fallback_model: str = field(default_factory=lambda: os.getenv("GROQ_FALLBACK_MODEL", LIGHTWEIGHT_GROQ_MODEL))
+    reasoning_effort: str = field(default_factory=lambda: os.getenv("GROQ_REASONING_EFFORT", "low"))
     embedding_backend: str = field(default_factory=lambda: os.getenv("EMBEDDING_BACKEND", "auto"))
     embedding_model: str = field(
         default_factory=lambda: os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
@@ -66,31 +89,6 @@ class Settings:
     rate_limit_chat_rpm: int = field(default_factory=lambda: int(os.getenv("RATE_LIMIT_CHAT_RPM", "30")))
     rate_limit_upload_rpm: int = field(default_factory=lambda: int(os.getenv("RATE_LIMIT_UPLOAD_RPM", "15")))
     rate_limit_auth_rpm: int = field(default_factory=lambda: int(os.getenv("RATE_LIMIT_AUTH_RPM", "20")))
-
-    # Supported Groq models — only models genuinely supported by Groq API
-    supported_models: tuple[dict, ...] = (
-        {
-            "id": "llama-3.3-70b-versatile",
-            "label": "LLaMA 3.3 70B Versatile",
-            "provider": "Groq",
-            "description": "High-quality reasoning and grounded synthesis",
-            "context_window": 131072,
-        },
-        {
-            "id": "llama-3.1-8b-instant",
-            "label": "LLaMA 3.1 8B Instant",
-            "provider": "Groq",
-            "description": "Ultra-fast responses for concise questions and study drills",
-            "context_window": 131072,
-        },
-        {
-            "id": "mixtral-8x7b-32768",
-            "label": "Mixtral 8x7B",
-            "provider": "Groq",
-            "description": "Balanced multilingual mixture-of-experts model",
-            "context_window": 32768,
-        },
-    )
 
     @property
     def db_path(self) -> Path:

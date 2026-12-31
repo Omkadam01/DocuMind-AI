@@ -22,6 +22,8 @@ All notable changes to **DocuMind AI** are documented in this file.
 - **Tests, Evaluation & CI**: Deterministic `pytest` suite (`backend/tests/test_backend.py`), reproducible RAG benchmark (`backend/eval/run_eval.py`), and GitHub Actions CI workflow.
 
 ### Fixed
+- Migrated Groq inference to GPT-OSS 120B with a configurable 20B fallback. Chat and studio responses report the model that produced the answer.
+- Added account model discovery and separate inference diagnostics. SSE forwards visible answer deltas and preserves retrieval and citation events.
 - Restricted production CORS allowlist (removed wildcard `*` with credentials).
 - Replaced hardcoded `--port 8000` in `Dockerfile`, `railway.toml`, and `Procfile` with dynamic `${PORT:-8000}`.
 - Fixed `docker-compose.yml` browser-facing `VITE_API_URL` and switched SQLite mount to a named volume directory.

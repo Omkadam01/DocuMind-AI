@@ -15,8 +15,6 @@
 - Both 1920×1080 30 FPS H.264 MP4 videos rendered and verified via FFmpeg 9.0.2 (`Launch_Teaser`: `50.20s`, `Product_Demonstration`: `4m 44.00s`).
 - Visual QA fixes applied (`Message.jsx` code-span citation escaping, `App.jsx` demo session counts & mobile chip wrapping).
 
-## External / Auth Steps Remaining for User
-1. Push `release/v3.0.0` + tags (`backup/pre-v3.0.0`, `v3.0.0`) from a local terminal with GitHub push credentials.
-2. Redeploy Railway (`DocuMind-AI`) from `main` after merging the PR, verifying `GROQ_API_KEY`, `DOCUMIND_SECRET_KEY`, `DATA_DIR=/app/data`, and `CORS_ORIGINS`.
-3. Link/redeploy the existing Vercel frontend project (`VITE_API_URL=https://documind-ai-production-6786.up.railway.app`).
-4. Run a live Groq smoke query against production once `GROQ_API_KEY` is active.
+## Production recovery
+
+The public frontend is served by Vercel and the Render Free backend is at `https://documind-ai-jr89.onrender.com`. The deployment is intended to run GPT-OSS 120B with GPT-OSS 20B as a fallback. Public release and portfolio promotion depend on verifying live document QA, citations, and SSE on the deployed commit. The local verification above records the prior release-candidate baseline.

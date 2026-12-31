@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Dict, Iterator, List, Optional
+from typing import AsyncIterator, Dict, List, Optional
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,28 +13,28 @@ from app.api.routes import create_app
 from app.core.config import Settings
 from app.rag.prompts import extract_page_refs
 from app.services.export import generate_simple_pdf
-from app.services.llm import LLMService, LLMUnavailableError
+from app.services.llm import LLMOutput, LLMService, LLMUnavailableError
 
 
 class StubLLM(LLMService):
     def __init__(self, fail: bool = False):
-        super().__init__(api_key="stub-key", default_model="llama-3.3-70b-versatile")
+        super().__init__(api_key="stub-key")
         self.fail = fail
 
     @property
     def is_configured(self) -> bool:
         return not self.fail
 
-    def complete(self, messages: List[Dict[str, str]], model: Optional[str] = None, temperature: float = 0.25, max_tokens: int = 1800) -> str:
+    def complete(self, messages: List[Dict[str, str]], model: Optional[str] = None, temperature: float = 0.25, max_tokens: int = 1800) -> LLMOutput:
         if self.fail:
             raise LLMUnavailableError("Provider temporarily unavailable")
-        return "Stub grounded response [C1]."
+        return LLMOutput("Stub grounded response [C1].", model or self.default_model)
 
-    def stream(self, messages: List[Dict[str, str]], model: Optional[str] = None, temperature: float = 0.25, max_tokens: int = 1800) -> Iterator[str]:
+    async def stream(self, messages: List[Dict[str, str]], model: Optional[str] = None, temperature: float = 0.25, max_tokens: int = 1800) -> AsyncIterator[LLMOutput]:
         if self.fail:
             raise LLMUnavailableError("Provider stream failure")
-        yield "Stub "
-        yield "stream [C1]."
+        yield LLMOutput("Stub ", model or self.default_model)
+        yield LLMOutput("stream [C1].", model or self.default_model)
 
 
 @pytest.fixture()

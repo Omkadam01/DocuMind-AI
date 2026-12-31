@@ -22,6 +22,10 @@ services:
         value: /tmp/documind-data
       - key: EMBEDDING_BACKEND
         value: tfidf
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_FALLBACK_MODEL
+        value: openai/gpt-oss-20b
       - key: CORS_ORIGINS
         value: https://documind-ai-beige.vercel.app,https://documind-ai-innovexxa.vercel.app,https://documind-ai-git-main-innovexxa.vercel.app,http://localhost:3000
       - key: DOCUMIND_SECRET_KEY

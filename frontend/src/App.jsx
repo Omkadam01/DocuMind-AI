@@ -27,19 +27,12 @@ function WorkspaceShell() {
     sidebarOpen, setSidebarOpen, focusMode, setFocusMode,
     setUser, setAuthModalOpen, sessions, setSessions,
     activeSession, setActiveSession, setMessages, setDocuments,
-    setArtifacts, documents, setModels, setLlmConfigured,
-    setSelectedModel, setCommandOpen,
+    setArtifacts, documents, setModelCatalog, setCommandOpen,
   } = useStore()
   const [demoLoading, setDemoLoading] = useState(false)
 
   useEffect(() => {
-    fetchModels()
-      .then((m) => {
-        setModels(m.models || [])
-        setLlmConfigured(Boolean(m.llm_configured))
-        if (m.default_model) setSelectedModel(m.default_model)
-      })
-      .catch(() => {})
+    fetchModels().then(setModelCatalog).catch(() => {})
 
     const token = getStoredToken()
     if (token) {

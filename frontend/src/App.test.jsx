@@ -47,7 +47,7 @@ describe('DocuMind AI v3.0.0 Frontend', () => {
         },
       ],
       retrieval_mode: 'hybrid-rrf',
-      model: 'llama-3.3-70b-versatile',
+      model: 'openai/gpt-oss-120b',
     }
     render(<Message message={msg} />)
 

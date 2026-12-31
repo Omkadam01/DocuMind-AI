@@ -10,7 +10,7 @@ flowchart TB
     API["Axios + Fetch SSE Client"]
   end
 
-  subgraph Server["Backend (Railway — FastAPI)"]
+  subgraph Server["Backend (Render Free — FastAPI)"]
     Routes["API Routes (backend/app/api/routes.py)"]
     Auth["AuthService (PBKDF2 + Hashed Tokens)"]
     Limiter["Sliding-Window Rate Limiter"]
@@ -29,7 +29,7 @@ flowchart TB
   end
 
   subgraph External["External Services"]
-    Groq["Groq API (LLaMA 3.3 70B / 8B / Mixtral)"]
+    Groq["Groq API (GPT-OSS 120B / 20B)"]
     DDG["DuckDuckGo Search (Optional)"]
   end
 
@@ -83,3 +83,7 @@ sequenceDiagram
 - `backend/app/api/` — FastAPI routes and SSE streaming endpoint.
 - `backend/tests/` — Deterministic `pytest` suite.
 - `backend/eval/` — Reproducible RAG benchmark script and measured results JSON.
+
+## Provider and storage
+
+The Groq adapter requests hidden reasoning and reads only visible content from completions and SSE deltas. It can try the configured fallback before emitting visible text. The API records the serving model after a complete answer. The Render Free backend uses temporary SQLite and upload storage with BM25 and TF-IDF retrieval.
