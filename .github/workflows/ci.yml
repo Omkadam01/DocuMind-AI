@@ -21,10 +21,13 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run pytest suite
         env:
+          PYTHONPATH: .
           EMBEDDING_BACKEND: tfidf
           DOCUMIND_SECRET_KEY: ci-test-secret-only
-        run: pytest -v
+        run: python -m pytest -v
       - name: Run RAG benchmark (v2)
+        env:
+          PYTHONPATH: .
         run: python eval/run_benchmark_v2.py
 
   frontend-build:
