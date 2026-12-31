@@ -45,3 +45,7 @@ Result: **Passed** (4 original PDFs, 13 chunks, 16 queries incl. cross-doc & una
 The expanded retrieval benchmark was rerun with the original four documents and 16 queries. Recall and MRR matched the baseline. This benchmark measures retrieval independently of answer generation. Live checks need to cover GPT-OSS answers, citation correctness, streaming, and both studios.
 
 The migration backend suite passed 19 tests under Python 3.13, including mocked Groq SDK requests and streams, fallback attribution, credential redaction, and obsolete model IDs. The frontend build passed. Mocked provider tests do not verify availability for the deployed Groq account.
+
+Production API verification on merge commit `5e85555` confirmed both models with real Groq responses. The checks covered health and CORS, guest and demo authentication, four file formats, document-grounded REST, general mode, multi-document comparison, Research and Study Studios, artifact editing, four export formats, and isolation between independent guest users. Render reported approximately 76 MiB of memory in sampled production metrics against its 512 MiB limit.
+
+The live stream emitted multiple visible token events and a correct document answer in a test workspace. GPT-OSS used corner brackets around the inline citation ID. The final compatibility fix recognizes both citation formats and tests their links in the browser.

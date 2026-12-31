@@ -37,8 +37,8 @@ export default function LandingPage({ onStart, onTryDemo, demoLoading }) {
     },
     {
       icon: ShieldCheck,
-      title: 'Isolated & Persistent Workspaces',
-      desc: 'Authentication, ownership enforcement, SHA-256 deduplication, prompt-injection boundaries, and restart-safe SQLite storage.',
+      title: 'Isolated Workspaces',
+      desc: 'Authentication, ownership enforcement, SHA-256 deduplication, prompt-injection boundaries, and SQLite storage.',
     },
   ]
 
@@ -113,7 +113,7 @@ export default function LandingPage({ onStart, onTryDemo, demoLoading }) {
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-atelier-subtle">
                 <span>• True SSE streaming</span>
                 <span>• Page-verified citations</span>
-                <span>• Restart-safe persistence</span>
+                <span>• Private workspaces</span>
                 <span>• Free-tier Groq LLaMA 3.3</span>
               </div>
             </div>

@@ -7,7 +7,7 @@ const features = [
   { icon: Database,     color: 'from-purple-600/30 to-blue-600/30 border-purple-500/20', label: 'FAISS RAG',         desc: 'Vector search over your PDFs' },
   { icon: Globe,        color: 'from-green-600/30 to-teal-600/30 border-green-500/20',  label: 'Web Search',        desc: 'DuckDuckGo augmentation' },
   { icon: Search,       color: 'from-amber-600/30 to-orange-600/30 border-amber-500/20',label: 'Page Citations',    desc: 'Exact page number references' },
-  { icon: MessageSquare,color: 'from-pink-600/30 to-rose-600/30 border-pink-500/20',    label: 'Persistent Chats',  desc: 'Sessions saved to SQLite' },
+  { icon: MessageSquare,color: 'from-pink-600/30 to-rose-600/30 border-pink-500/20',    label: 'Chat History',  desc: 'Sessions saved to SQLite' },
   { icon: Shield,       color: 'from-slate-600/30 to-zinc-600/30 border-slate-500/20',  label: 'FastAPI Backend',   desc: 'REST API + Swagger docs' },
 ]
 

@@ -13,11 +13,19 @@ from app.api.routes import create_app
 from app.core.config import LIGHTWEIGHT_GROQ_MODEL as LIGHTWEIGHT
 from app.core.config import PRIMARY_GROQ_MODEL as PRIMARY
 from app.core.config import Settings
+from app.rag.prompts import audit_citations
 from app.services import llm
 
 MESSAGES = [{"role": "user", "content": "Describe the test fixture."}]
 LEGACY_MODEL = "llama-3.3-70b-versatile"
 SECRET = "test-key-with-private-detail"
+
+
+def test_audit_gpt_oss_corner_bracket_citations():
+    assert audit_citations("Claim【C1】, repeat [C1], stray 【W9】.", [{"id": "C1"}]) == {
+        "verified": ["C1"],
+        "unsupported": ["W9"],
+    }
 
 
 @pytest.fixture

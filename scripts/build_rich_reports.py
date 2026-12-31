@@ -54,8 +54,8 @@ def main() -> None:
             "DocuMind AI v3.0.0 transforms a single-file PDF chatbot into a modular, evidence-grounded AI workspace "
             "for document analysis, research, learning, and knowledge discovery. Engineered with React 18, Vite 5, "
             "Tailwind CSS, FastAPI, SQLite WAL persistence, Hybrid RAG (BM25 + semantic cosine + Reciprocal Rank Fusion), "
-            "true Server-Sent Events (SSE) streaming, and Groq LLaMA 3.3, the platform enforces user authentication, "
-            "cross-user isolation, restart-safe persistence without pickle deserialization, and interactive page-level citations.",
+            "true Server-Sent Events (SSE) streaming, and GPT-OSS on Groq, the platform enforces user authentication, "
+            "cross-user isolation, SQLite storage without pickle deserialization, and interactive page-level citations.",
             st_p,
         ),
         Paragraph("1. System Architecture & Database Schema", st_h2),
@@ -127,7 +127,7 @@ def main() -> None:
         story.append(Paragraph("Figure 1: Measured BM25 vs TF-IDF Cosine vs Hybrid RRF retrieval comparison.", st_cap))
 
     story.append(PageBreak())
-    story.append(Paragraph("3. Testing Results & Real Browser Visual QA", st_h2))
+    story.append(Paragraph("3. Release Candidate Testing and Browser QA", st_h2))
     story.append(Paragraph(
         f"• Backend pytest suite: 10 passed, 0 failed (auth & isolation, upload validation & SHA-256 dedup, restart recovery, "
         f"SSE streaming & general mode, demo workspace + studios + 5 export formats, session switching/pin/archive, concurrency, "
@@ -150,10 +150,11 @@ def main() -> None:
 
     story.append(Paragraph("4. Deployment Topology, Limitations & Future Work", st_h2))
     story.append(Paragraph(
-        "Railway deploys backend/ with dynamic ${PORT:-8000} and /health readiness checks. Vercel serves frontend/dist "
-        "with SPA routing configured via vercel.json. Known limitations include deferred OCR for scanned PDFs, optional "
-        "neural embeddings (omitted from default requirements to prevent ~2 GB PyTorch builds on free-tier Railway), "
-        "and single-instance SQLite WAL storage (multi-replica deployments should adopt PostgreSQL + Redis).",
+        "Vercel serves the public frontend. Render Free runs FastAPI on the platform's PORT and checks /health. "
+        "Groq serves GPT-OSS 120B with a configured GPT-OSS 20B fallback. The app uses BM25 and TF-IDF on Render. "
+        "Cold starts may delay the first request. Accounts, documents, sessions, and artifacts may reset when temporary "
+        "storage is cleared. Durable storage and OCR for scanned PDFs are future work. See the repository QA report for "
+        "live migration results. The benchmark above measures retrieval independently of answer generation.",
         st_p,
     ))
 
@@ -172,14 +173,14 @@ def main() -> None:
     wdoc.add_paragraph(
         "DocuMind AI v3.0.0 transforms a single-file PDF chatbot into a modular, evidence-grounded AI workspace "
         "with React 18, Vite, FastAPI, SQLite WAL persistence, Hybrid RAG (BM25 + semantic cosine + RRF), "
-        "true SSE streaming, Evidence Inspector, Research Studio, Study Studio, and MD/TXT/CSV/PDF/DOCX exports."
+        "GPT-OSS on Groq, true SSE streaming, Evidence Inspector, Research Studio, Study Studio, and MD/TXT/CSV/PDF/DOCX exports."
     )
 
     wdoc.add_heading("1. Architecture & Persistence", level=1)
     wdoc.add_paragraph(
         "The backend is organized into core/, security/, rag/, repositories/, services/, and api/. "
-        "Original uploaded files persist in DATA_DIR/uploads/ while page texts, chunks, sessions, messages, "
-        "and artifacts persist in SQLite WAL with foreign-key cascading deletes and zero pickle deserialization."
+        "Original uploads are stored in DATA_DIR/uploads/. Page text, chunks, sessions, messages, "
+        "and artifacts are stored in SQLite WAL with foreign-key cascading deletes. The public demo uses temporary storage."
     )
 
     wdoc.add_heading("2. Expanded RAG Benchmark Results", level=1)
@@ -200,7 +201,7 @@ def main() -> None:
         wdoc.add_picture(str(BENCH_CHART), width=Inches(6.2))
         wdoc.add_paragraph("Figure 1: Measured BM25 vs TF-IDF vs Hybrid RRF benchmark chart.")
 
-    wdoc.add_heading("3. Automated Verification & Screenshots", level=1)
+    wdoc.add_heading("3. Release Candidate Verification and Screenshots", level=1)
     wdoc.add_paragraph(
         f"Backend pytest: 10 passed, 0 failed. Playwright E2E: {e2e['passed']}/{e2e['total']} checks passed, "
         f"{len(e2e['console_errors'])} console error(s). Vite production build: passed (5 code-split chunks)."
@@ -215,11 +216,13 @@ def main() -> None:
             wdoc.add_picture(str(sp), width=Inches(6.0))
             wdoc.add_paragraph(cap)
 
-    wdoc.add_heading("4. Limitations & Future Work", level=1)
+    wdoc.add_heading("4. Deployment and Limitations", level=1)
     wdoc.add_paragraph(
-        "OCR for scanned PDFs is deferred to stay within low-memory container limits. Dense neural embeddings "
-        "(sentence-transformers) are optional to avoid ~2 GB PyTorch builds on free-tier Railway. Multi-replica scaling "
-        "should migrate SQLite and in-memory rate limiting to PostgreSQL + Redis."
+        "The public Vercel frontend uses FastAPI on Render Free. Groq serves GPT-OSS 120B and can fall back "
+        "to GPT-OSS 20B. BM25 and TF-IDF keep retrieval within the instance memory budget. Cold starts can "
+        "delay the first request. Temporary storage may reset accounts, uploaded files, sessions, and artifacts. "
+        "Durable storage and OCR are future work. The retrieval metrics above are independent of answer generation. "
+        "See the repository QA report for live GPT-OSS test results."
     )
 
     wdoc.save(str(docx_path))

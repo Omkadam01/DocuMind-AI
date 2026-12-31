@@ -62,6 +62,7 @@ function WorkspaceShell() {
       setDocuments(docs)
       setArtifacts(arts)
     }
+    return list
   }
 
   const handleNewSession = async () => {
@@ -87,6 +88,15 @@ function WorkspaceShell() {
       if (!sessions.length) hydrateSessions().catch(() => {})
     } else {
       setAuthModalOpen(true)
+    }
+  }
+
+  const handleAuthenticated = async () => {
+    try {
+      const existing = await hydrateSessions()
+      if (!existing.length) await handleNewSession()
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Could not load your workspaces'))
     }
   }
 
@@ -123,14 +133,9 @@ function WorkspaceShell() {
       <>
         <BackendStatusBanner />
         <LandingPage onStart={handleStart} onTryDemo={handleTryDemo} demoLoading={demoLoading} />
-        <AuthModal onAuthenticated={() => hydrateSessions().then(() => handleNewSessionIfEmpty())} />
+        <AuthModal onAuthenticated={handleAuthenticated} />
       </>
     )
-  }
-
-  const handleNewSessionIfEmpty = async () => {
-    const list = await listSessions()
-    if (!list.length) await handleNewSession()
   }
 
   return (
@@ -239,7 +244,7 @@ function WorkspaceShell() {
         </div>
       </div>
 
-      <AuthModal onAuthenticated={hydrateSessions} />
+      <AuthModal onAuthenticated={handleAuthenticated} />
       <CommandPalette onNewSession={handleNewSession} />
     </div>
   )
