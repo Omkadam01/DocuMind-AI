@@ -10,10 +10,13 @@ import { useStore } from '../lib/store'
 
 function renderWithCitations(text, citations, openInspector) {
   if (!text) return null
-  // Convert inline [C1], [C2], [W1] markers OUTSIDE code spans/fences into interactive citation pills
+  // Convert bracketed citations outside code spans and fences into interactive pills.
   const enhanced = text.replace(
-    /(```[\s\S]*?```|`[^`]*`)|\[(C\d+|W\d+)\]/g,
-    (match, codeSpan, cid) => (codeSpan ? codeSpan : `[${cid}](#cite-${cid})`)
+    /(```[\s\S]*?```|`[^`]*`)|\[([CW]\d+)\]|【([CW]\d+)】/g,
+    (match, codeSpan, squareId, cornerId) => {
+      const citationId = squareId || cornerId
+      return codeSpan ? match : `[${citationId}](#cite-${citationId})`
+    }
   )
   const citeMap = new Map((citations || []).map((c) => [c.id, c]))
 

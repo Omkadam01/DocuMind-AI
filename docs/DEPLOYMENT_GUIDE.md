@@ -1,7 +1,7 @@
 # Deployment Guide — DocuMind AI v3.0.0
 
 ## Frontend — Vercel
-- **Project:** `documind-ai` on Vercel Hobby. Verify the owner and project ID against the production domain before editing settings.
+- **Project:** `documind-ai` under `innovexxa` on Vercel (`prj_wVAL6FT8NfyPmjGumNjjr8kYek4U`). The project owns the verified production domain.
 - **Production URL:** `https://documind-ai-beige.vercel.app`
 - **Root directory:** `frontend`
 - **Build command:** `npm run build` · **Output directory:** `dist`

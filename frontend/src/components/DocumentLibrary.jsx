@@ -132,7 +132,7 @@ export default function DocumentLibrary() {
         <div>
           <h1 className="font-display text-3xl text-atelier-text">Document Library</h1>
           <p className="text-sm text-atelier-muted mt-1">
-            Upload PDF, DOCX, TXT, or Markdown files. Originals and page-aware chunks persist across restarts.
+            Upload PDF, DOCX, TXT, or Markdown files for page-aware retrieval and citations.
           </p>
         </div>
         {selectedDocIds.length > 0 && (

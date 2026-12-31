@@ -31,10 +31,10 @@ describe('DocuMind AI v3.0.0 Frontend', () => {
     expect(useStore.getState().theme).not.toBe(prev)
   })
 
-  it('renders inline citation pills in Message and opens Evidence Inspector on click', () => {
+  it.each(['[C1]', '【C1】'])('opens Evidence Inspector for an inline %s citation', (citation) => {
     const msg = {
       role: 'assistant',
-      content: 'Hybrid retrieval uses RRF [C1] to combine rankings.',
+      content: `Hybrid retrieval uses RRF ${citation} to combine rankings.`,
       citations: [
         {
           id: 'C1',
@@ -49,11 +49,13 @@ describe('DocuMind AI v3.0.0 Frontend', () => {
       retrieval_mode: 'hybrid-rrf',
       model: 'openai/gpt-oss-120b',
     }
-    render(<Message message={msg} />)
+    const { unmount } = render(<Message message={msg} />)
 
     const pill = screen.getByRole('button', { name: /C1·p2/i })
     fireEvent.click(pill)
     expect(useStore.getState().inspectorOpen).toBe(true)
     expect(useStore.getState().inspectorCitation?.id).toBe('C1')
+    unmount()
+    useStore.getState().closeInspector()
   })
 })
