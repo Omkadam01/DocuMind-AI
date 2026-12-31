@@ -1,0 +1,30 @@
+# DocuMind AI v3.0.0 — Render Free Web Service Blueprint
+# Note: Render Free tier uses ephemeral container storage (512 MB RAM, sleeps when idle).
+# Railway service and documind-data volume are preserved separately and untouched.
+
+services:
+  - type: web
+    name: documind-ai
+    runtime: python
+    plan: free
+    rootDir: backend
+    branch: main
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DATA_DIR
+        value: /tmp/documind-data
+      - key: EMBEDDING_BACKEND
+        value: tfidf
+      - key: CORS_ORIGINS
+        value: https://documind-ai-beige.vercel.app,https://documind-ai-innovexxa.vercel.app,https://documind-ai-git-main-innovexxa.vercel.app,http://localhost:3000
+      - key: DOCUMIND_SECRET_KEY
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false

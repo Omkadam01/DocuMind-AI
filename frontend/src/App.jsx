@@ -8,6 +8,7 @@ import {
   apiErrorMessage,
 } from './lib/api'
 import ErrorBoundary from './components/ErrorBoundary'
+import BackendStatusBanner from './components/BackendStatusBanner'
 import LandingPage from './components/LandingPage'
 import AuthModal from './components/AuthModal'
 import CommandPalette from './components/CommandPalette'
@@ -127,6 +128,7 @@ function WorkspaceShell() {
   if (view === 'landing') {
     return (
       <>
+        <BackendStatusBanner />
         <LandingPage onStart={handleStart} onTryDemo={handleTryDemo} demoLoading={demoLoading} />
         <AuthModal onAuthenticated={() => hydrateSessions().then(() => handleNewSessionIfEmpty())} />
       </>
@@ -229,6 +231,8 @@ function WorkspaceShell() {
             </button>
           </div>
         </header>
+
+        <BackendStatusBanner />
 
         {/* Panel + Evidence Inspector */}
         <div className="flex-1 flex min-h-0 overflow-hidden">

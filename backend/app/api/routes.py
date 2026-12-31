@@ -198,6 +198,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "llm_configured": llm.is_configured,
             "default_model": cfg.default_model,
             "retrieval_backend": f"hybrid(bm25+{retriever.semantic_backend})",
+            "storage_mode": "ephemeral" if str(cfg.data_dir).startswith("/tmp") else "persistent",
             "timestamp": utc_now_iso(),
         }
 
